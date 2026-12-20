@@ -1,4 +1,4 @@
-# "The Flight That Disappeared" — original two-part script v1 (2026-12-20)
+# "The Flight That Disappeared" — original two-part script v2 (2026-12-20)
 Format: cartoon 3D short (cartoon-3d-short skill), two parts of ~55-65 s each, ~3.6 words/s, one steady narrator.
 Part 1 ends on a cliffhanger line; Part 2 opens with that same line.
 
@@ -12,7 +12,7 @@ Plausibility (the one real mechanism the story leans on):
   affect aircraft compasses. (PHMSA interpretation 09-0084; FAA AC 121-28; KJ Magnetics "Magnet shipping field compliance")
 - Polaris (the North Star) stays fixed in the northern sky, the classic way to find north without a compass.
 
-## Part 1 script (~200 words)
+## Part 1 script (~215 words)
 In 1962, Flight 412 took off with thirty-one people on board, and simply vanished.
 It's a forty-minute hop between two islands, and Captain Ruth Calloway has flown it a thousand times.
 Tonight the fog is so thick she can't see her own wingtips, so she flies by the compass.
@@ -27,24 +27,25 @@ They find no oil, no wreckage, not a single seat cushion.
 Luckily, the weather stays calm. Unluckily, that means the fog never lifts.
 After three days, the newspapers call it the flight that disappeared.
 The families gather at the end of the runway and light a row of candles.
-Then, at two in the morning on the fourth night, the tower radio crackles.
-A tired voice says, "Tower, this is Flight 412. Sorry we're late."
+Then, at two in the morning on the fourth night, the tower radio crackles, and Flight 412 asks to land.
+It touches down between the candles, and the door swings open.
+Thirty-one people boarded Flight 412. Thirty-two walk off.
 
-## Part 2 script (~235 words)
-"Tower, this is Flight 412. Sorry we're late."
-Four days after it vanished, a plane everyone had mourned was asking to land.
-So where had it been?
+## Part 2 script (~250 words)
+Thirty-one people boarded Flight 412. Thirty-two walked off.
+So who's the extra passenger? And where has everyone been?
 Back on the first night, Captain Calloway followed her compass all the way out to sea.
 With fifteen minutes of fuel left, she spotted a strip of white sand and put the plane down on a beach.
 Luckily, the sand was flat and hard. Unluckily, the landing smashed the radio to pieces.
-Thirty-one people spent three days on an empty island, living on coconuts and airline peanuts.
-They laid out seat cushions in a giant arrow, but in the fog the search planes flew right over them.
+That night, they saw a campfire further down the beach.
+Beside it sat a skinny, bearded fisherman whose boat had sunk two years earlier.
+He'd been declared dead. He'd been living on coconuts and crabs ever since.
+He was also the first to notice their compass was lying.
 You see, a compass is just a little magnet pointing at a giant one, the Earth.
 And the salesman's suitcase was full of horseshoe magnets for a science fair.
 It's like trying to hear your mum calling from across town while someone yells your name right in your ear.
-On the fourth night, the fog finally cleared, and the stars came out.
-The co-pilot rebuilt the radio from the cabin light wiring.
-Everyone left their luggage on the beach to make the plane lighter.
-At low tide, they raced down the wet sand and took off, steering by the North Star instead of the compass.
-When they landed, the families' candles were still burning along the runway.
-The salesman's suitcase is still on that island. And every compass that flies over it still points the wrong way.
+On the fourth night, the fog cleared, and the fisherman pointed out the North Star.
+The co-pilot rebuilt the radio from the cabin light wiring, and everyone left their luggage on the beach.
+At low tide, they raced down the wet sand and took off, steering by the stars.
+Waiting at the runway with a candle was a woman who'd come to mourn her sister on the flight.
+She went home with her sister, and the husband she'd buried two years ago.
