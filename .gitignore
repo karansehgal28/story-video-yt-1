@@ -1,0 +1,25 @@
+node_modules/
+video/out/
+*.mp4
+__pycache__/
+*.pyc
+.env
+.env.*
+# downloaded TTS voice models and regenerable audio renders
+production/voice/model/
+production/voice/voice_22050.wav
+production/audio/mix.wav
+production/audio/stem_*.wav
+production/audio/_cache/
+/production/audio/mix_novoice.wav
+# the uploaded ElevenLabs narration and its derived audio (kept out of the public repo)
+/production/voice_el/*.wav
+/production/audio/mix_el.wav
+/production/voice_el2/*.wav
+/production/audio/mix_el2.wav
+/production/voice_el3/*.wav
+/production/audio/mix_el3.wav
+shorts/*/voice/*.wav
+shorts/*/audio/*.wav
+shorts/*/audio/stems/
+shorts/*/*.mp4
