@@ -16,7 +16,7 @@ const SH_FELT: C3 = [0.62, 0.62, 0.7];
 export type Build = "adult" | "stout" | "kid";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
-  sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
+  sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string; locks?: string;
   build?: Build; beard?: string;
 };
 type P2 = [number, number];
@@ -740,6 +740,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   // ---- head: rotates with the body, plus its own tilt about the chin ----
   const Ah = A + headTilt, [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
   p.rot = Ah ? [rad(Ah), 300, chin, cpx - 300, cpy - chin] : null;
+  if (o.locks) for (const s2 of [-1, 1]) p.ell(300 + s2 * W * 0.41, hc + W * 0.1, W * 0.15, W * 0.36, o.locks, ow, 0, 360, s2 * 8); // shoulder-length hair under a hat
   hatBehind(p, o, H, 300, hc, light, thick, ow, false);
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
@@ -1251,7 +1252,7 @@ function flightItem(p: Pen, item: Item, k: number, hands: P2[], u: number, HH: n
 }
 
 // ---- Flight outfits ----
-export const CAPTAIN: Outfit = { jacket: "#1f2d55", pants: "#1f2d55", boots: INK, hat: "kepi", cap: "#1c2748", buttons: "#e8c45a", skin: "#f5d6bd" };
+export const CAPTAIN: Outfit = { jacket: "#1f2d55", pants: "#1f2d55", boots: INK, hat: "kepi", cap: "#1c2748", buttons: "#e8c45a", skin: "#f5d6bd", locks: "#8a4f28" };
 export const COPILOT: Outfit = { jacket: "#1f2d55", pants: "#1f2d55", boots: INK, hat: "kepi", cap: "#1c2748", buttons: "#e8c45a", skin: "#c99067", moustache: "#2a201a" };
 export const SALESMAN: Outfit = { jacket: "#8a6a4a", pants: "#5a4a3a", boots: "#3a2a20", hat: "fedora", cap: "#6a5a4a", skin: "#ffe2c2", moustache: "#6a4a2a", build: "stout" };
 export const FISHERMAN: Outfit = { jacket: "#c9b48a", pants: "#5a6d80", boots: "#e0b896", hat: "straw", skin: "#e0b08a", beard: "#5a4636" };
