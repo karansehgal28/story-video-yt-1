@@ -75,3 +75,35 @@ export const untone = (target: THREE.ColorRepresentation, out = new THREE.Color(
   for (let i = 0; i < 60; i++) { const y = neutral(c); c = c.map((k, j) => Math.max(0, k + (tt[j] - y[j]))); }
   return out.setRGB(c[0], c[1], c[2]);
 };
+
+// ---------------- interiors (rework): lit by the cabin lamps, not by the sun ----------------
+// The two-tone sun model paints every interior face that turns away from the sun in the blue shade colour, so the
+// cockpit read cold and flat. Interior materials use a warm lamp term instead: up-facing and lens-facing faces a
+// little brighter (soft modelling), a warm bounce on vertical faces, and no shadow-map lookups.
+export const INTERIOR = { uInCol: { value: new THREE.Vector3(1.28, 1.12, 0.92) }, uInFill: { value: new THREE.Vector3(0.42, 0.4, 0.46) } };
+const IN_TONE = /* glsl */ `
+{
+  vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
+  float up = 0.5 + 0.5 * dot( geometryNormal, upV );
+  float facing = max( dot( geometryNormal, geometryViewDir ), 0.0 );
+  vec3 k = mix( uInFill, uInCol, clamp( 0.35 + 0.35 * up + 0.4 * facing, 0.0, 1.0 ) );
+  reflectedLight.directDiffuse = diffuseColor.rgb * k;
+  reflectedLight.indirectDiffuse = vec3( 0.0 );
+}
+`;
+const imats = new Map<string, THREE.MeshLambertMaterial>();
+export const interiorMat = (key: string, p: THREE.MeshLambertMaterialParameters) => {
+  let m = imats.get(key);
+  if (!m) {
+    m = new THREE.MeshLambertMaterial(p);
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, INTERIOR);
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform vec3 uInCol; uniform vec3 uInFill;")
+        .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + IN_TONE);
+    };
+    m.customProgramCacheKey = () => "interior1";
+    imats.set(key, m);
+  }
+  return m;
+};

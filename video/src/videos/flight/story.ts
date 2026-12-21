@@ -210,13 +210,13 @@ export const planeAt = (id: number, t: number): PlanePose => {
 const G = D0;
 const K = (i: number) => F(P1W[i]);
 // 1: takeoff, wide from the south edge of the runway
-const P1S1a = (f: number) => zoom([-92, G + 1.4, -26], [-128, G + 3.2, 0], 44, pushK(f, 0, 0.0015));
+const P1S1a = (f: number) => zoom([-98, G + 3.3, -16], [-121, G + 2.0, 0], 50, pushK(f, 0, 0.0015));
 const P1S1b = (f: number) => { const t = f / FPS, p = takeoff(t, 0, P1W[4] - 0.1); return zoom([-70, G + 1.5, -42], [p.x, p.y + 1, 0], 46, pushK(f, K(5), 0.0012)); };
 // 2: aerial of both islands at sunset, the plane small between
 const P1S2a = (f: number) => zoom([120, 170, 170], [400, 70, -160], 44, pushK(f, K(14), 0.0016));
 // 3: Captain Calloway at the controls (cockpit, camera by the windshield looking back at her)
 const capt: V3 = [CK.x + 0.15, 1.08, -0.55];
-const P1S3a = (f: number) => dolly([CK.x + 1.05, 1.45, 0.35], capt, pushK(f, K(22), 0.0025), { fov: 56 });
+const P1S3a = (f: number) => dolly([CK.x + 1.05, 1.66, 0.28], [CK.x - 0.4, 0.95, -0.72], pushK(f, K(22), 0.0025), { fov: 64 });
 const P1S3b = (f: number) => dolly([CK.x + 1.0, 1.3, -0.2], capt, pushK(f, K(29) - 2, 0.0025, 0.006, 30), { fov: 50, roll: 0.035 });
 // 4: fog past the wing (plane at FLY), then the compass close-up
 const P1S4a = (f: number) => dolly([FLY.x - 4.5, FLY.y + 2.6, FLY.z + 1.2], [FLY.x + 1.5, FLY.y - 0.6, FLY.z + 11], pushK(f, K(31), 0.0012), { fov: 58 });

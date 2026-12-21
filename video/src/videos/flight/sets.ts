@@ -7,6 +7,8 @@ import { Batch, V, lam, boxGeo, prop, house, Kit, Ray, setSight, addVeg } from "
 import { ctex, rng, grassHD } from "./paint";
 import { twoTone } from "./shade";
 import { NOINK } from "./ink";
+import { buildCockpit, buildCabin } from "./interiors";
+import { buildAirportDetail, buildBeachDetail, buildTowerRoom, sandTex2 } from "./env";
 import { D0, HOME, DEST, ISLE, RUNWAY, TOWER, TERMINAL, STREET, SEARCH, FIRE, WRECK, PILE, CK, CB, TR, GL, ell, groundY, PARK, BEACH, V3 } from "./story";
 
 // ---------------- materials ----------------
@@ -63,16 +65,6 @@ const radioTex = () => ctex("radioFace", 256, 160, (g) => {
   g.strokeStyle = "#5a3a2a"; g.lineWidth = 3; for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(30 + i * 11, 30); g.lineTo(30 + i * 11, i % 3 ? 45 : 55); g.stroke(); }
   g.fillStyle = "#d23a32"; g.fillRect(88, 22, 4, 46);
   for (const [x, y, r] of [[200, 45, 22], [60, 115, 18], [130, 115, 18], [200, 115, 18]]) { g.fillStyle = "#1b1c21"; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); g.fillStyle = "#9aa0aa"; g.beginPath(); g.arc(x, y, r * 0.35, 0, 6.3); g.fill(); }
-});
-const fuselageTex = (lit: boolean) => ctex("fuselage" + (lit ? "Lit" : ""), 1024, 512, (g) => {
-  // u = around the body (0 = bottom, .5 = top), v = along the body (0 = tail, 1 = nose)
-  g.fillStyle = "#b9c0c8"; g.fillRect(0, 0, 1024, 512);
-  g.fillStyle = "#eef0f2"; g.fillRect(320, 0, 384, 512);
-  for (const u0 of [250, 704]) { g.fillStyle = "#c8323a"; g.fillRect(u0, 40, 70, 400); g.fillStyle = "#24345a"; g.fillRect(u0 + (u0 < 512 ? -14 : 70), 40, 14, 400); }
-  for (const u0 of [262, 716]) for (let i = 0; i < 9; i++) { // cabin windows on both sides
-    const v = 120 + i * 30;
-    g.fillStyle = lit ? "#ffd27a" : "#2a3446"; g.fillRect(u0, v, 46, 18);
-  }
 });
 const globeTex = () => ctex("globe", 1024, 512, (g, r) => {
   g.fillStyle = "#2f7fc2"; g.fillRect(0, 0, 1024, 512);
@@ -131,78 +123,9 @@ const palm = (b: Batch, x: number, y: number, z: number, h: number, seed: number
   }
 };
 
-// ---------------- the plane ----------------
-export type PlaneParts = { g: THREE.Group; props: THREE.Group[]; blur: THREE.Mesh[]; door: THREE.Group; gear: THREE.Group; stairs: THREE.Group; body: THREE.Mesh; tex: [THREE.Texture, THREE.Texture]; doorGlow: THREE.Mesh; navR: THREE.Object3D; navG: THREE.Object3D; land: THREE.Object3D };
-export const PLANE_L = 20;
-const buildPlane = (small = false): PlaneParts => {
-  const g = new THREE.Group();
-  const texDay = fuselageTex(false), texLit = fuselageTex(true);
-  const bodyMat = twoTone(new THREE.MeshLambertMaterial({ map: texDay }));
-  // fuselage: lathe along y (tail -> nose), rotated so the nose points +x
-  const pts: THREE.Vector2[] = [];
-  for (let i = 0; i <= 40; i++) {
-    const t = i / 40, x = t * PLANE_L; // 0 = tail, 20 = nose
-    let r = 1.3;
-    if (t < 0.4) r = 1.3 * (0.18 + 0.82 * Math.sqrt(1 - ((0.4 - t) / 0.4) ** 2 * 0.98)) * (0.55 + 0.45 * (t / 0.4)) + 0.0;
-    if (t > 0.88) r = 1.3 * Math.sqrt(Math.max(0.0001, 1 - ((t - 0.88) / 0.12) ** 2));
-    pts.push(new THREE.Vector2(Math.max(0.02, r), x - PLANE_L / 2));
-  }
-  const lathe = new THREE.LatheGeometry(pts, 32).rotateZ(-Math.PI / 2);
-  const body = new THREE.Mesh(lathe, bodyMat); body.castShadow = true; body.receiveShadow = true; g.add(body);
-  const silver = lam("planeSilver", () => ({ color: "#c3c9d1" })), red = lam("planeRed", () => ({ color: "#c8323a" })), dark = lam("planeDark", () => ({ color: "#2a2b31" }));
-  const glass = lam("planeGlass", () => ({ color: "#33405a" }));
-  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0, parent: THREE.Object3D = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
-  // wings (tapered, low), tailplane, fin
-  const wing = (span: number, c0: number, c1: number, th: number) => {
-    const s = new THREE.Shape(); s.moveTo(-c0 / 2, 0); s.lineTo(c0 / 2, 0); s.lineTo(c1 / 2 - (c0 - c1) * 0.15, span); s.lineTo(-c1 / 2 - (c0 - c1) * 0.15, span); s.closePath();
-    const geo = new THREE.ExtrudeGeometry(s, { depth: th, bevelEnabled: true, bevelThickness: th * 0.3, bevelSize: th * 0.4, bevelSegments: 2 });
-    return geo.translate(0, 0, -th / 2).rotateX(Math.PI / 2); // span along +z after rotation? -> along -z; we mirror below
-  };
-  for (const s of [-1, 1]) {
-    const wg = wing(14, 4.6, 1.6, 0.22); const m = add(wg, silver, 1.2, -0.75, 0); m.scale.z = -s; // span toward +-z
-    const tg = wing(4.2, 2.2, 1.0, 0.12); const tm = add(tg, silver, -8.6, 0.25, 0); tm.scale.z = -s;
-    // engine nacelle + prop
-    const nac = new THREE.CylinderGeometry(0.62, 0.72, 4.2, 18).rotateZ(-Math.PI / 2);
-    add(nac, silver, 2.6, -0.45, s * 4.6);
-    add(new THREE.SphereGeometry(0.6, 16, 10).scale(0.8, 1, 1), dark, 4.75, -0.45, s * 4.6);
-  }
-  const fin = new THREE.Shape(); fin.moveTo(0, 0); fin.lineTo(3.2, 0); fin.lineTo(0.9, 3.6); fin.lineTo(-0.2, 3.6); fin.closePath();
-  const fg = new THREE.ExtrudeGeometry(fin, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.06, bevelSegments: 2 }).translate(0, 0, -0.08);
-  add(fg, red, -10.0, 0.6, 0);
-  // cockpit windows
-  for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.9, 0.35, 0.06), glass, 8.1, 0.65, s * 0.72).rotation.set(0, s * 0.5, 0);
-  // props: three blades + a motion-blur disc
-  const props: THREE.Group[] = [], blur: THREE.Mesh[] = [];
-  const bladeM = lam("blade", () => ({ color: "#1f2026" }));
-  const blurM = new THREE.MeshBasicMaterial({ color: "#c9ccd6", transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
-  for (const s of [-1, 1]) {
-    const p = new THREE.Group(); p.position.set(5.05, -0.45, s * 4.6); g.add(p); props.push(p);
-    for (let k = 0; k < 3; k++) { const bl = add(new THREE.BoxGeometry(0.08, 1.55, 0.26).translate(0, 0.78, 0), bladeM, 0, 0, 0, p); bl.rotation.x = (k / 3) * Math.PI * 2; }
-    const d = new THREE.Mesh(new THREE.CircleGeometry(1.6, 32).rotateY(Math.PI / 2), blurM); d.position.copy(p.position); d.position.x += 0.05; d.layers.set(NOINK); g.add(d); blur.push(d);
-  }
-  // landing gear
-  const gear = new THREE.Group(); g.add(gear);
-  const wheel = new THREE.CylinderGeometry(0.55, 0.55, 0.35, 18).rotateX(Math.PI / 2);
-  for (const s of [-1, 1]) { add(new THREE.CylinderGeometry(0.1, 0.1, 1.6, 8), silver, 2.4, -1.3, s * 4.6, gear); add(wheel, dark, 2.4, -1.8, s * 4.6, gear); }
-  add(new THREE.CylinderGeometry(0.08, 0.08, 1.4, 8), silver, 7.4, -1.5, 0, gear); add(new THREE.CylinderGeometry(0.4, 0.4, 0.25, 16).rotateX(Math.PI / 2), dark, 7.4, -1.95, 0, gear);
-  // door (rear left, -z side), hinged at its front edge; a warm-lit doorway behind it
-  const door = new THREE.Group(); door.position.set(-6.05, -0.15, -1.18); g.add(door);
-  add(new THREE.BoxGeometry(0.85, 1.65, 0.07).translate(0.425, 0, 0), silver, 0, 0, 0, door);
-  const doorGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 1.6), glowMat("doorGlow", 2.2, 1.6, 0.9)); doorGlow.position.set(-5.62, -0.15, -1.13); doorGlow.rotation.y = Math.PI; doorGlow.layers.set(NOINK); g.add(doorGlow);
-  // rolling stairs (only when parked at the airport): from the door sill down to the ground toward -z
-  const stairs = new THREE.Group(); g.add(stairs);
-  const stepM = lam("stairs", () => ({ color: "#d9d6cc" })), railM = lam("stairRail", () => ({ color: "#8a8f99" }));
-  for (let i = 0; i < 9; i++) add(new THREE.BoxGeometry(1.1, 0.08, 0.42), stepM, -5.62, -1.0 - i * 0.16, -1.55 - i * 0.38, stairs);
-  add(new THREE.BoxGeometry(1.3, 0.12, 4.0).rotateX(-Math.atan2(1.44, 3.4)), railM, -5.62, -1.75, -3.1, stairs);
-  for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.06, 0.06, 4.0).rotateX(-Math.atan2(1.44, 3.4)), railM, -5.62 + s * 0.62, -0.95, -3.1, stairs);
-  // nav lights (glows handled in world) and the landing light
-  const navR = new THREE.Object3D(); navR.position.set(1.0, -0.7, -14.2); g.add(navR);
-  const navG = new THREE.Object3D(); navG.position.set(1.0, -0.7, 14.2); g.add(navG);
-  const land = new THREE.Object3D(); land.position.set(9.6, -0.6, 0); g.add(land);
-  g.rotation.order = "YZX";
-  if (small) { g.scale.setScalar(1); stairs.visible = false; }
-  return { g, props, blur, door, gear, stairs, body, tex: [texDay, texLit], doorGlow, navR, navG, land };
-};
+export { PLANE_L } from "./plane";
+export type { PlaneParts } from "./plane";
+import { buildPlane, PlaneParts } from "./plane";
 
 export type Boat = { g: THREE.Group; x: number; z: number; ph: number };
 export type SetParts = {
@@ -218,7 +141,7 @@ export const buildSets = (root: THREE.Object3D, kit: Kit, rays: Ray[]): SetParts
   const glows: SetParts["glows"] = [];
   const M = {
     grass: lam("grassHDolive", () => ({ map: grassHD(), color: "#a9bd84" })),
-    sand: lam("beachSand2", () => ({ map: sandTex() })),
+    sand: lam("beachSand3", () => ({ map: sandTex2() })),
     runway: lam("runway", () => ({ map: runwayTex() })),
     apron: lam("apron", () => ({ color: "#6a6d75" })),
     cream: lam("creamWall", () => ({ color: "#e6d8b8" })),
@@ -332,55 +255,11 @@ export const buildSets = (root: THREE.Object3D, kit: Kit, rays: Ray[]): SetParts
   b.add(new THREE.CylinderGeometry(0.18, 0.2, 1.4, 10).rotateZ(Math.PI / 2), M.log, new THREE.Matrix4().makeTranslation(FIRE.x + 1.3, fy + 0.18, FIRE.z + 0.75));
   for (let k = 0; k < 5; k++) b.add(new THREE.SphereGeometry(0.13, 10, 8), M.log, new THREE.Matrix4().makeTranslation(FIRE.x + 2.2 + (k % 3) * 0.25, fy + 0.12, FIRE.z + 1.3 + Math.floor(k / 3) * 0.2));
   // ---------------- interiors (far west, no shadows) ----------------
-  { // cockpit: floor, walls with side windows, ceiling, bulkhead, instrument panel, windshield frame, seats
-    const x0 = CK.x - 1.5, x1 = CK.x + 1.65;
-    bi.add(boxGeo(V(x0, -0.1, -1.3), V(x1, 0, 1.3)), M.floorIn);
-    bi.add(boxGeo(V(x0, 2.0, -1.3), V(x1, 2.1, 1.3)), M.wallIn);
-    bi.add(boxGeo(V(x0 - 0.1, 0, -1.3), V(x0, 2.0, 1.3)), M.wallIn);
-    for (const s of [-1, 1]) { // side walls with a window opening x 0.3..1.4, y 1.1..1.7
-      const z0 = s * 1.3, z1 = s * 1.38, lo = Math.min(z0, z1), hi = Math.max(z0, z1);
-      bi.add(boxGeo(V(x0, 0, lo), V(x1, 1.1, hi)), M.wallIn);
-      bi.add(boxGeo(V(x0, 1.7, lo), V(x1, 2.0, hi)), M.wallIn);
-      bi.add(boxGeo(V(x0, 1.1, lo), V(CK.x + 0.3, 1.7, hi)), M.wallIn);
-      bi.add(boxGeo(V(CK.x + 1.4, 1.1, lo), V(x1, 1.7, hi)), M.wallIn);
-    }
-    bi.add(boxGeo(V(CK.x + 1.15, 0, -1.3), V(CK.x + 1.65, 0.75, 1.3)), M.metal);            // under-panel
-    bi.add(boxGeo(V(CK.x + 1.15, 0.75, -1.3), V(CK.x + 1.3, 1.32, 1.3)), M.panel);          // instrument panel face (faces -x)
-    bi.add(boxGeo(V(CK.x + 1.15, 1.32, -1.3), V(CK.x + 1.45, 1.38, 1.3)), M.metal);         // glare shield
-    for (const z of [-1.25, -0.05, 1.25]) bi.add(boxGeo(V(CK.x + 1.4, 1.38, z - 0.05), V(CK.x + 1.5, 2.0, z + 0.05)), M.metal); // windshield posts
-    bi.add(boxGeo(V(CK.x + 1.45, 1.9, -1.3), V(CK.x + 1.65, 2.0, 1.3)), M.metal);
-    bi.add(boxGeo(V(CK.x + 0.85, 0.0, -0.18), V(CK.x + 1.15, 1.0, 0.18)), M.metal);          // centre pedestal (throttles)
-    for (const s of [-1, 1]) { // seats
-      bi.add(boxGeo(V(CK.x - 0.15, 0.0, s * 0.55 - 0.28), V(CK.x + 0.35, 0.48, s * 0.55 + 0.28)), M.seat);
-      bi.add(boxGeo(V(CK.x - 0.3, 0.48, s * 0.55 - 0.28), V(CK.x - 0.15, 1.35, s * 0.55 + 0.28)), M.seat);
-    }
-    // radio box on the pedestal-right of the panel
-    bi.add(boxGeo(V(CK.x + 1.0, 0.86, -0.32), V(CK.x + 1.15, 1.1, 0.02)), M.radio);
-  }
-  { // cabin: tube with seat rows (2 + 2), round windows, a bulkhead with the cockpit door at the front
-    const x0 = CB.x - 6, x1 = CB.x + 6;
-    bi.add(boxGeo(V(x0, -0.1, CB.z - 1.4), V(x1, 0, CB.z + 1.4)), M.floorIn);
-    bi.add(boxGeo(V(x0, 2.05, CB.z - 1.4), V(x1, 2.15, CB.z + 1.4)), M.wallIn);
-    for (const s of [-1, 1]) bi.add(boxGeo(V(x0, 0, CB.z + s * 1.4 - 0.05), V(x1, 2.05, CB.z + s * 1.4 + 0.05)), M.wallIn);
-    bi.add(boxGeo(V(x1, 0, CB.z - 1.4), V(x1 + 0.1, 2.05, CB.z - 0.45)), M.wallIn); // bulkhead left of the door
-    bi.add(boxGeo(V(x1, 0, CB.z + 0.45), V(x1 + 0.1, 2.05, CB.z + 1.4)), M.wallIn);
-    bi.add(boxGeo(V(x1, 1.85, CB.z - 0.45), V(x1 + 0.1, 2.05, CB.z + 0.45)), M.wallIn);
-    bi.add(boxGeo(V(x1 + 0.05, 0, CB.z - 0.45), V(x1 + 0.1, 1.85, CB.z + 0.45)), M.metal); // the closed cockpit door
-    bi.add(new THREE.SphereGeometry(0.04, 8, 6), M.brass, new THREE.Matrix4().makeTranslation(x1 + 0.03, 1.0, CB.z + 0.3));
-    for (let r = 0; r < 6; r++) for (const zz of [-1.0, -0.5, 0.5, 1.0]) {
-      const x = CB.x + 4.8 - r * 0.95, z = CB.z + zz;
-      bi.add(boxGeo(V(x - 0.25, 0.0, z - 0.22), V(x + 0.15, 0.45, z + 0.22)), M.seat);
-      bi.add(boxGeo(V(x - 0.4, 0.45, z - 0.22), V(x - 0.28, 1.15, z + 0.22)), M.seat);
-      bi.add(boxGeo(V(x - 0.42, 1.05, z - 0.2), V(x - 0.26, 1.15, z + 0.2)), M.seatTop);
-    }
-    for (let r = 0; r < 7; r++) for (const s of [-1, 1]) bi.add(new THREE.CircleGeometry(0.16, 16).rotateY(s > 0 ? Math.PI : 0), M.darkWin, new THREE.Matrix4().makeTranslation(CB.x + 5.2 - r * 0.95, 1.35, CB.z + s * 1.34));
-    for (let r = 0; r < 4; r++) { bi.add(boxGeo(V(CB.x + 4.5 - r * 2.6, 2.0, CB.z - 0.15), V(CB.x + 5.1 - r * 2.6, 2.05, CB.z + 0.15)), glowMat("cabinLamp", 2.2, 1.8, 1.2)); }
-  }
+  buildCockpit(bi, M.radio);
+  buildCabin(bi);
   { // tower room: floor, low walls, windows all round (open), console with radar scope and radio set
-    bi.add(boxGeo(V(TR.x - 2.5, -0.1, TR.z - 2.5), V(TR.x + 2.5, 0, TR.z + 2.5)), M.floorIn);
     bi.add(boxGeo(V(TR.x - 2.5, 2.6, TR.z - 2.5), V(TR.x + 2.5, 2.7, TR.z + 2.5)), M.wallIn);
     for (const [ax, az, bx, bz] of [[-2.5, -2.5, 2.5, -2.4], [-2.5, 2.4, 2.5, 2.5], [-2.5, -2.5, -2.4, 2.5], [2.4, -2.5, 2.5, 2.5]]) {
-      bi.add(boxGeo(V(TR.x + ax, 0, TR.z + az), V(TR.x + bx, 1.0, TR.z + bz)), M.wallIn);
       bi.add(boxGeo(V(TR.x + ax, 2.4, TR.z + az), V(TR.x + bx, 2.6, TR.z + bz)), M.wallIn);
     }
     for (const [x, z] of [[-2.45, -2.45], [2.45, -2.45], [-2.45, 2.45], [2.45, 2.45]]) bi.add(boxGeo(V(TR.x + x - 0.06, 1.0, TR.z + z - 0.06), V(TR.x + x + 0.06, 2.4, TR.z + z + 0.06)), M.metal);
@@ -389,6 +268,9 @@ export const buildSets = (root: THREE.Object3D, kit: Kit, rays: Ray[]): SetParts
     bi.add(boxGeo(V(TR.x + 1.2, 0.95, TR.z + 0.7), V(TR.x + 1.5, 1.2, TR.z + 1.3)), M.radio);           // radio set
     bi.add(boxGeo(V(TR.x - 0.1, 0.0, TR.z + 0.1), V(TR.x + 0.3, 0.48, TR.z + 0.6)), M.seat);            // chair
   }
+  buildTowerRoom(bi);
+  buildAirportDetail(b, glows);
+  buildBeachDetail(b);
   { // globe set: a stand under the globe (globe itself is dynamic: it turns)
     bi.add(new THREE.CylinderGeometry(0.06, 0.06, 0.6, 8).translate(GL.x, 0.0, GL.z), M.brass);
   }
@@ -398,6 +280,7 @@ export const buildSets = (root: THREE.Object3D, kit: Kit, rays: Ray[]): SetParts
   // ---------------- dynamic pieces ----------------
   const plane = buildPlane();
   root.add(plane.g);
+  { const lp = buildPlane(true); lp.g.scale.setScalar(0.42); lp.g.position.set(-128, D0 + 2.35 * 0.42, -36); lp.g.rotation.y = 0.5; for (const p of lp.blur) p.visible = false; root.add(lp.g); }
   const searchPlanes: THREE.Group[] = [];
   for (let i = 0; i < 6; i++) { const p = buildPlane(true); p.g.scale.setScalar(0.55); p.g.visible = false; root.add(p.g); searchPlanes.push(p.g); p.gear.visible = false; }
   const boats: Boat[] = [];
