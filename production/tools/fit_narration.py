@@ -83,7 +83,7 @@ for tk in toks:
 NS = s
 # pauses in the new recording (frames whose loudest band is far below speech)
 fr_rms = np.array([np.sqrt(np.mean(xn[i * HOP:(i + 1) * HOP] ** 2) + 1e-12) for i in range(n)])
-quiet = 20 * np.log10(fr_rms) < -40.0
+quiet = 20 * np.log10(fr_rms) < float(os.environ.get("FIT_QUIET_DB", -40.0))   # whispered takes: about -58
 def snap(t, side):  # move a sentence edge to the nearest pause edge within 0.45 s
     i0 = int(t * fps); best = None
     for d in range(0, int(0.45 * fps)):
@@ -102,6 +102,15 @@ for k in range(NS):
     a = snap(new_w[ids[0]], "start") - 0.04
     b = snap(new_e[ids[-1]], "end") + 0.06
     S.append({"ids": ids, "a": max(0.0, a), "b": b, "ta": refw[ids[0]]["s"]})
+# FIT_SPANS="1:0.12-2.62,2:3.58-4.86": hand-set source spans (seconds in the new recording) for sentences the DTW
+# misplaces (e.g. a long pause the reference doesn't have); words inside are spread evenly by the DTW's relative timing
+for item in filter(None, os.environ.get("FIT_SPANS", "").split(",")):
+    k, ab = item.split(":"); a, b = map(float, ab.split("-")); sd = S[int(k) - 1]
+    ws, we = new_w[sd["ids"][0]], new_e[sd["ids"][-1]]
+    for i in sd["ids"]:
+        f = lambda t: a + (t - ws) / max(1e-6, we - ws) * (b - a)
+        new_w[i], new_e[i] = f(new_w[i]), f(new_e[i])
+    sd["a"], sd["b"] = a, b
 for k in range(NS - 1):  # sentences must not overlap in the source
     if S[k]["b"] > S[k + 1]["a"]: S[k]["b"] = S[k + 1]["a"]
 
@@ -179,7 +188,7 @@ for k, sd in enumerate(S):
     y[i0: i0 + len(seg)] += seg[: len(y) - i0]
     for i in sd["ids"]:
         words.append({"w": refw[i]["w"], "s": round(start + tmap(new_w[i]) / tempo, 3), "e": round(start + tmap(new_e[i]) / tempo, 3)})
-    rep.append(f"| {k + 1} | {sd['b'] - sd['a']:.2f} | {durs[k]:.2f} | {tempo:.3f} | {start - cues[k]:+.2f} | {' '.join(toks[i] for i in sd['ids'])[:48]} |")
+    rep.append(f"| {k + 1} | {sd['a']:.2f}-{sd['b']:.2f} | {sd['b'] - sd['a']:.2f} | {durs[k]:.2f} | {tempo:.3f} | {start - cues[k]:+.2f} | {' '.join(toks[i] for i in sd['ids'])[:48]} |")
 y = y[: int(round(TOTAL * SR))]
 y *= min(1.0, 0.89 / max(1e-9, np.abs(y).max()))  # time-stretching can raise peaks: scale to -1 dBFS, never clip
 with wave.open(os.path.join(out, "voice.wav"), "wb") as w:

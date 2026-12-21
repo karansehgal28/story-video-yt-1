@@ -8,4 +8,4 @@
 -  46.00 s  clear night: D major pad, triangle + glock on 'North Star', vibes motif on the takeoff
 -  59.47 s  reunion: D major, music box motif resolved upward on 'sister'; triangle on 'ago'
 
-Levels: voice -20.7 LUFS, music -30.4, sfx -38.7, mix -15.5 LUFS, true peak -1.20 dBTP, length 67.267 s
+Levels: voice -20.9 LUFS, music -30.4, sfx -38.9, mix -15.6 LUFS, true peak -1.20 dBTP, length 67.267 s

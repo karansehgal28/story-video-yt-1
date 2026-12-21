@@ -10,4 +10,4 @@
 -  53.30 s  2 a.m. radio -> touchdown: tension pad, heartbeat, snare roll up to 'Thirty-two'
 -  63.91 s  the cliffhanger sting on 'Thirty-two', ringing out to black
 
-Levels: voice -21.0 LUFS, music -30.9, sfx -39.0, mix -15.7 LUFS, true peak -1.20 dBTP, length 65.200 s
+Levels: voice -21.2 LUFS, music -30.8, sfx -39.2, mix -15.8 LUFS, true peak -1.20 dBTP, length 65.200 s
