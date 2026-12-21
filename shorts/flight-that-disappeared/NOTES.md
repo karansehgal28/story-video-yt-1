@@ -39,3 +39,7 @@ Software GL renders the 2K picture at about 4 s a frame on 4 cores.
 - Render: 50-frame chunks at 1440x2560, then
   `./scripts/finish.sh flight-partN ../shorts/flight-partN/audio/mix_novoice.wav ../shorts/flight-partN/captions.ass`.
   About 3.5 s/frame (P1 ~1 h 55 min, P2 ~1 h 55 min). QA: -15.0 / -15.1 LUFS, TP -1.2, no black frames.
+- Part 1 end card (Karan: Part 1 needs a call to action toward Part 2): 3.5 s hold on the last frame, darkened with a
+  slow push, captions "Who walked off that plane?" / "Watch Part 2 →" (captions_cta.ass, styles Cta1/Cta2), audio tail
+  from `production/audio/cta_tail.py` (impact + drone) -> audio/mix_novoice_cta.wav. Built with ffmpeg: endcard.mp4
+  from the last picture frame, concat with picture.mp4, burn captions_cta.ass -> out/flight-part1/final_cta.mp4 (68.7 s).
