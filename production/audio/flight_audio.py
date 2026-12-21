@@ -1,5 +1,5 @@
 # Sound for "The Flight That Disappeared" parts 1 and 2: original mystery score + synthesized SFX + mix.
-# Usage: python3 flight_audio.py <1|2>   (reads shorts/flight-partN/voice/{voice.wav,words.json}, writes shorts/flight-partN/audio/)
+# Usage: python3 flight_audio.py <1|2> [--no-voice]   (reads shorts/flight-partN/voice/{voice.wav,words.json}, writes shorts/flight-partN/audio/)
 # Same standard mix as the pig war short: music ~-7 LU and SFX ~-18 LU under the voice, mix -15 LUFS, true peak <= -1.2 dBTP.
 import os, sys, json
 PART = int(sys.argv[1]) if len(sys.argv) > 1 else 1
@@ -252,27 +252,28 @@ def sfx():
         put(G.babble(3.0, r_(), 130, 1.1, active=0.5), w(235), 0.0, 0.12)
     return out
 
-def main():
+def main(voice=True):
     vx, sr = read_wav(os.path.join(SH, "voice", "voice.wav")); assert sr == SR, sr
     v = np.zeros(N); vm = vx.mean(0) if vx.ndim == 2 else vx; v[: min(N, len(vm))] = vm[:N]; v = st(v)
     b = score()
     m, _ = Mu.render(b, ref=-20.0); m = m[:, :N]
     s = sfx()
     Lv = integrated(v)
-    m = m * dbg(Lv - 10.0 + 3.0 - integrated(m)) * duck(WORDS)[None, :]
-    s = s * dbg(Lv - 12.0 - 6.0 - integrated(s))
-    y = v + m + s
+    m = m * dbg(Lv - 10.0 + 3.0 - integrated(m)) * (duck(WORDS)[None, :] if voice else 1.0)
+    s = s * dbg(Lv - 12.0 - 6.0 + (0 if voice else 4.0) - integrated(s))   # no voice: SFX a little forward
+    y = (v if voice else 0) + m + s   # no voice: captions carry the story, music + SFX only
     y = y * dbg(-15.0 - integrated(y))
     y = limiter(y, -1.2)
     fade = np.ones(N); k = ns(0.25); fade[-k:] = np.linspace(1, 0, k); y *= fade[None, :]
     od = os.path.join(SH, "audio"); os.makedirs(od, exist_ok=True)
-    write_wav(os.path.join(od, "mix.wav"), y)
-    with open(os.path.join(od, "cues.md"), "w") as f:
+    tag = "" if voice else "_novoice"
+    write_wav(os.path.join(od, f"mix{tag}.wav"), y)
+    with open(os.path.join(od, f"cues{tag}.md"), "w") as f:
         f.write(f"# The Flight That Disappeared, part {PART}: sound cues\n\n")
         for t, c in sorted(b.cues): f.write(f"- {t:6.2f} s  {c}\n")
-        f.write(f"\nLevels: voice {Lv:.1f} LUFS, music {integrated(m):.1f}, sfx {integrated(s):.1f}, mix {integrated(y):.1f} LUFS, "
+        f.write(f"\nLevels: voice {Lv:.1f} LUFS{'' if voice else ' (not in mix)'}, music {integrated(m):.1f}, sfx {integrated(s):.1f}, mix {integrated(y):.1f} LUFS, "
                 f"true peak {true_peak(y):.2f} dBTP, length {y.shape[1]/SR:.3f} s\n")
-    print(open(os.path.join(od, "cues.md")).read().splitlines()[-1])
+    print(open(os.path.join(od, f"cues{tag}.md")).read().splitlines()[-1])
 
 if __name__ == "__main__":
-    main()
+    main(voice="--no-voice" not in sys.argv)

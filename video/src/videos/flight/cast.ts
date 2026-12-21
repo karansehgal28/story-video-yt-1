@@ -345,7 +345,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 12: {
       const shrug = after(t, 140);
-      put(out, cam, 5, SAILOR, "sailor", SEARCH.x, SEARCH.z - 1.0, shrug ? { mode: "stand", pose: "shrug", expr: "nervous" } : { mode: "stand", item: "binoc", expr: "neutral" }, { y: 1.05 + 0.05 * Math.sin(t * 1.3), t, noBlob: true });
+      put(out, cam, 5, SAILOR, "sailor", SEARCH.x, SEARCH.z - 1.0, shrug ? { mode: "stand", pose: "shrug", expr: "nervous" } : { mode: "stand", item: "binoc", expr: "neutral" }, { y: 1.28 + 0.05 * Math.sin(t * 1.3), t, noBlob: true });   // y = deck height on the big boat at the searcher
       break;
     }
     case 14: put(out, cam, 6, NEWSBOY, "boy", TERMINAL.x, TERMINAL.z + 14, { mode: "stand", item: "paper", expr: "shock" }, { t }); break;

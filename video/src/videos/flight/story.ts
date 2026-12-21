@@ -219,7 +219,7 @@ const capt: V3 = [CK.x + 0.15, 1.08, -0.55];
 const P1S3a = (f: number) => dolly([CK.x + 1.05, 1.66, 0.28], [CK.x - 0.4, 0.95, -0.72], pushK(f, K(22), 0.0025), { fov: 64 });
 const P1S3b = (f: number) => dolly([CK.x + 1.0, 1.3, -0.2], capt, pushK(f, K(29) - 2, 0.0025, 0.006, 30), { fov: 50, roll: 0.035 });
 // 4: fog past the wing (plane at FLY), then the compass close-up
-const P1S4a = (f: number) => dolly([FLY.x - 4.5, FLY.y + 2.6, FLY.z + 1.2], [FLY.x + 1.5, FLY.y - 0.6, FLY.z + 11], pushK(f, K(31), 0.0012), { fov: 58 });
+const P1S4a = (f: number) => dolly([FLY.x - 5.5, FLY.y + 1.7, FLY.z + 1.0], [FLY.x + 2.5, FLY.y - 0.4, FLY.z + 7], pushK(f, K(31), 0.0012), { fov: 62 });
 const comp: V3 = [CK.x + 1.13, 1.43, 0];
 const P1S4b = (f: number) => dolly([CK.x + 0.45, 1.5, 0.05], comp, pushK(f, K(43), 0.004, 0.008, 30), { fov: 34 });
 // 5-6: the cabin: salesman in the front row (left aisle seat), camera at the front looking back

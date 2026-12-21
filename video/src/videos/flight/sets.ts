@@ -8,6 +8,7 @@ import { ctex, rng, grassHD } from "./paint";
 import { twoTone } from "./shade";
 import { NOINK } from "./ink";
 import { buildCockpit, buildCabin } from "./interiors";
+import { buildBoat } from "./boats";
 import { buildAirportDetail, buildBeachDetail, buildTowerRoom, sandTex2 } from "./env";
 import { D0, HOME, DEST, ISLE, RUNWAY, TOWER, TERMINAL, STREET, SEARCH, FIRE, WRECK, PILE, CK, CB, TR, GL, ell, groundY, PARK, BEACH, V3 } from "./story";
 
@@ -66,11 +67,48 @@ const radioTex = () => ctex("radioFace", 256, 160, (g) => {
   g.fillStyle = "#d23a32"; g.fillRect(88, 22, 4, 46);
   for (const [x, y, r] of [[200, 45, 22], [60, 115, 18], [130, 115, 18], [200, 115, 18]]) { g.fillStyle = "#1b1c21"; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); g.fillStyle = "#9aa0aa"; g.beginPath(); g.arc(x, y, r * 0.35, 0, 6.3); g.fill(); }
 });
-const globeTex = () => ctex("globe", 1024, 512, (g, r) => {
-  g.fillStyle = "#2f7fc2"; g.fillRect(0, 0, 1024, 512);
-  const blob = (cx: number, cy: number, rx: number, ry: number, col: string) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i <= 24; i++) { const a = (i / 24) * 6.28, k = 0.8 + 0.4 * r(); g.lineTo(cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k); } g.fill(); };
-  for (const [cx, cy, rx, ry] of [[200, 170, 110, 80], [260, 320, 60, 100], [520, 160, 90, 60], [560, 300, 70, 110], [760, 170, 150, 80], [860, 360, 60, 40]]) blob(cx, cy, rx, ry, "#6aab4f");
-  g.fillStyle = "#f4f6fa"; g.fillRect(0, 0, 1024, 36); g.fillRect(0, 470, 1024, 42);
+// globe (detail pass): simplified real coastlines (lon, lat), a pale shelf halo, terrain tints, ice caps, graticule
+const LANDS: number[][][] = [
+  [[-168, 66], [-140, 70], [-110, 73], [-85, 70], [-80, 63], [-65, 60], [-55, 52], [-66, 45], [-75, 38], [-81, 31], [-80, 25], [-90, 29], [-97, 26], [-97, 20], [-87, 21], [-83, 10], [-78, 8], [-90, 14], [-105, 20], [-112, 30], [-117, 33], [-124, 40], [-124, 48], [-135, 58], [-150, 60], [-165, 60]],
+  [[-55, 60], [-43, 60], [-20, 70], [-20, 80], [-40, 83], [-65, 80], [-58, 70]],
+  [[-78, 8], [-60, 10], [-50, 0], [-35, -6], [-40, -22], [-48, -28], [-58, -38], [-65, -42], [-68, -55], [-74, -50], [-72, -35], [-70, -18], [-80, -5]],
+  [[-10, 36], [-9, 43], [-2, 44], [-5, 48], [2, 51], [8, 54], [10, 58], [5, 62], [15, 69], [28, 71], [40, 67], [45, 60], [40, 45], [30, 46], [28, 41], [23, 36], [15, 40], [12, 44], [8, 44], [3, 42], [-2, 36]],
+  [[-17, 15], [-17, 21], [-10, 30], [-5, 36], [10, 37], [20, 32], [32, 31], [35, 28], [43, 12], [51, 11], [40, -5], [40, -15], [35, -25], [20, -35], [17, -29], [12, -17], [13, -5], [9, 4], [-5, 5], [-13, 8]],
+  [[28, 41], [36, 36], [35, 30], [43, 13], [55, 17], [60, 25], [67, 24], [73, 20], [78, 8], [80, 15], [88, 22], [92, 21], [98, 16], [100, 6], [104, 1], [106, 10], [109, 20], [118, 24], [122, 31], [120, 40], [128, 35], [130, 43], [140, 48], [143, 59], [160, 60], [170, 65], [180, 68], [180, 72], [140, 73], [110, 77], [80, 73], [68, 70], [55, 69], [45, 68], [40, 67], [45, 60], [40, 45], [30, 46]],
+  [[114, -22], [122, -18], [130, -12], [137, -12], [142, -10], [146, -19], [153, -26], [150, -37], [140, -38], [131, -31], [115, -34]],
+  [[130, 31], [135, 34], [141, 38], [141, 45], [139, 40], [133, 34]], [[-5, 50], [1, 51], [-2, 56], [-5, 58], [-6, 55]],
+  [[44, -25], [50, -15], [48, -13], [43, -22]], [[95, 5], [104, -6], [106, -3], [100, 2]], [[109, 2], [118, 7], [117, -3], [110, -2]],
+  [[131, -1], [141, -3], [150, -10], [141, -9], [132, -4]], [[167, -46], [174, -36], [178, -38], [171, -45]], [[-24, 64], [-14, 66], [-16, 64]],
+  [[80, 6], [82, 8], [80, 10]], [[120, 18], [124, 14], [125, 8], [122, 10]], [[-85, 22], [-74, 20], [-80, 23]],
+];
+const globeTex = () => ctex("globe2", 2048, 1024, (g, r) => {
+  const W = 2048, H = 1024, P = (lon: number, lat: number): [number, number] => [((lon + 180) / 360) * W, ((90 - lat) / 180) * H];
+  const og = g.createLinearGradient(0, 0, 0, H); og.addColorStop(0, "#3a86c4"); og.addColorStop(0.5, "#2a6fb0"); og.addColorStop(1, "#3a86c4");
+  g.fillStyle = og; g.fillRect(0, 0, W, H);
+  for (let k = 0; k < 60; k++) { const x = r() * W, y = r() * H, gr = g.createRadialGradient(x, y, 4, x, y, 60 + r() * 120); gr.addColorStop(0, "rgba(20,50,110,0.25)"); gr.addColorStop(1, "rgba(20,50,110,0)"); g.fillStyle = gr; g.fillRect(x - 200, y - 200, 400, 400); }
+  const path = (pts: number[][]) => { g.beginPath(); pts.forEach(([lo, la], i) => { const [x, y] = P(lo, la); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); };
+  g.lineJoin = "round";
+  for (const L of LANDS) { path(L); g.strokeStyle = "rgba(140,210,230,0.55)"; g.lineWidth = 22; g.stroke(); }       // shelf halo
+  for (const L of LANDS) { path(L); g.strokeStyle = "rgba(170,225,235,0.7)"; g.lineWidth = 8; g.stroke(); }
+  g.save(); g.beginPath();
+  for (const L of LANDS) LANDS.length && (() => { L.forEach(([lo, la], i) => { const [x, y] = P(lo, la); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); })();
+  g.clip();
+  g.fillStyle = "#6aab4f"; g.fillRect(0, 0, W, H);
+  const blot = (lo: number, la: number, rx: number, ry: number, col: string) => { const [x, y] = P(lo, la); const gr = g.createRadialGradient(x, y, 2, x, y, rx); gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.save(); g.translate(x, y); g.scale(1, ry / rx); g.beginPath(); g.arc(0, 0, rx, 0, 6.3); g.fill(); g.restore(); };
+  for (let k = 0; k < 220; k++) blot(r() * 360 - 180, r() * 140 - 60, 20 + r() * 50, 20 + r() * 40, r() < 0.5 ? "rgba(60,120,50,0.6)" : "rgba(140,180,90,0.5)");
+  for (const [lo, la, rx, ry] of [[10, 22, 260, 110], [45, 23, 120, 60], [133, -25, 150, 70], [-110, 35, 70, 60], [-70, -25, 40, 70], [62, 42, 120, 50], [100, 42, 140, 50]]) blot(lo, la, rx, ry, "rgba(214,186,120,0.95)");   // deserts
+  for (const [lo, la, rx, ry] of [[-60, -5, 150, 90], [20, 0, 110, 70], [110, 0, 120, 50]]) blot(lo, la, rx, ry, "rgba(40,110,45,0.75)");                // rainforest
+  for (const [lo, la, rx, ry] of [[85, 32, 90, 30], [-120, 50, 40, 120], [-70, -30, 20, 150]]) blot(lo, la, rx, ry, "rgba(140,120,100,0.7)");             // mountains
+  for (let k = 0; k < 2500; k++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.07)"; g.fillRect(r() * W, r() * H, 3, 3); }
+  g.restore();
+  for (const L of LANDS) { path(L); g.strokeStyle = "rgba(40,70,40,0.55)"; g.lineWidth = 2.5; g.stroke(); }
+  g.fillStyle = "#f4f6fa"; g.fillRect(0, P(0, -68)[1], W, H); g.fillRect(0, 0, W, P(0, 81)[1]);                    // ice caps
+  g.fillStyle = "rgba(200,220,240,0.8)"; for (let x = 0; x < W; x += 16) { g.fillRect(x, P(0, -68)[1] - r() * 14, 16, 14); g.fillRect(x, P(0, 81)[1], 16, r() * 14); }
+  g.strokeStyle = "rgba(255,255,255,0.28)"; g.lineWidth = 2;
+  for (let lo = -180; lo <= 180; lo += 30) { g.beginPath(); g.moveTo(P(lo, 0)[0], 0); g.lineTo(P(lo, 0)[0], H); g.stroke(); }
+  for (let la = -60; la <= 60; la += 30) { g.beginPath(); g.moveTo(0, P(0, la)[1]); g.lineTo(W, P(0, la)[1]); g.stroke(); }
+  g.strokeStyle = "rgba(255,240,200,0.5)"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();      // equator
+  g.setLineDash([10, 8]); g.strokeStyle = "rgba(255,255,255,0.3)"; for (const la of [23.4, -23.4]) { g.beginPath(); g.moveTo(0, P(0, la)[1]); g.lineTo(W, P(0, la)[1]); g.stroke(); } g.setLineDash([]);
 });
 const radarTexCanvas = () => { const c = document.createElement("canvas"); c.width = c.height = 256; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, t }; };
 
@@ -272,7 +310,13 @@ export const buildSets = (root: THREE.Object3D, kit: Kit, rays: Ray[]): SetParts
   buildAirportDetail(b, glows);
   buildBeachDetail(b);
   { // globe set: a stand under the globe (globe itself is dynamic: it turns)
-    bi.add(new THREE.CylinderGeometry(0.06, 0.06, 0.6, 8).translate(GL.x, 0.0, GL.z), M.brass);
+    // a brass meridian ring around the globe (facing the camera), a turned neck and a wooden base
+    bi.add(new THREE.TorusGeometry(1.29, 0.035, 8, 96, Math.PI * 2 - 0.5).rotateZ(-Math.PI / 2 + 0.25).rotateY(Math.PI / 2).translate(GL.x, 1.6, GL.z), M.brass);
+    for (const s of [-1, 1]) bi.add(new THREE.SphereGeometry(0.06, 12, 8).translate(GL.x, 1.6 + s * 1.29, GL.z), M.brass);   // pivots at the poles
+    bi.add(new THREE.CylinderGeometry(0.05, 0.07, 0.5, 12).translate(GL.x, 0.08, GL.z), M.brass);
+    bi.add(new THREE.SphereGeometry(0.09, 12, 8).translate(GL.x, 0.0, GL.z), M.brass);
+    bi.add(new THREE.CylinderGeometry(0.55, 0.65, 0.12, 32).translate(GL.x, -0.22, GL.z), lam("globeBase", () => ({ color: "#6a4028" })));
+    bi.add(new THREE.CylinderGeometry(0.62, 0.62, 0.03, 32).translate(GL.x, -0.15, GL.z), M.brass);
   }
   b.build(root, true);
   bi.build(root, false);
@@ -286,13 +330,8 @@ export const buildSets = (root: THREE.Object3D, kit: Kit, rays: Ray[]): SetParts
   const boats: Boat[] = [];
   const br = rng(41);
   for (let i = 0; i < 12; i++) {
-    const g = new THREE.Group();
     const big = i === 0, L = big ? 7 : 5 + br() * 2;
-    const hm = [M.paintB, M.paintR, M.paintW][i % 3];
-    const hull = new THREE.Mesh(hullGeo(L, big ? 2.4 : 1.8, 1.0), hm); hull.castShadow = true; hull.receiveShadow = true; g.add(hull);
-    const cab = new THREE.Mesh(boxGeo(V(-1.4, 0.9, -0.7), V(0.2, 2.1, 0.7)), M.paintW); cab.castShadow = true; g.add(cab);
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 6).translate(-0.6, 3.2, 0), M.wood); g.add(mast);
-    if (big) { const deck = new THREE.Mesh(boxGeo(V(0.2, 0.95, -0.9), V(3.2, 1.05, 0.9)), M.wood); g.add(deck); }
+    const g = buildBoat(big, (["blue", "red", "white"] as const)[i % 3], L, rng(100 + i));
     const x = i === 0 ? SEARCH.x : SEARCH.x - 60 + br() * 200, z = i === 0 ? SEARCH.z : SEARCH.z + 20 + br() * 260;
     g.position.set(x, 0, z); g.rotation.y = i === 0 ? Math.PI / 2 : br() * 6.28; g.visible = false;
     root.add(g); boats.push({ g, x, z, ph: br() * 6 });
