@@ -54,3 +54,8 @@ Software GL renders the 2K picture at about 4 s a frame on 4 cores.
 - Captions: make_captions.py with SCRIPT_captions.md + voice_el/words.json -> captions_el.ass (Part 2: "suitcase? It
   was full" edited by hand to match the take); Part 1 adds the Cta1/Cta2 end-card lines -> captions_el_cta.ass.
 - No re-render: picture.mp4 (+ endcard.mp4 for Part 1) re-encoded with the new captions -> out/flight-partN/final_el.mp4.
+- v3 final (Karan: "keep the speed"): the takes are used at natural pace and the PICTURE follows them.
+  `FIT_NATURAL=1 FIT_QUIET_DB=-58 fit_narration.py ...` -> voice/{voice.wav,words.json} (Piper reference kept in
+  voice_piper/), words.ts regenerated (TOTAL1 2387, TOTAL2 2423), full re-render. Part 1 = 79.6 s + 3.5 s end card
+  (CTA voice at 79.507 s, captions_v3_cta.ass); Part 2 = 80.8 s (captions_v3.ass). Whispers sit around -55 dB, so
+  the pause threshold must be about -58 dB or whispered words get cut.
