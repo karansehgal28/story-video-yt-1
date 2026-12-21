@@ -30,3 +30,12 @@ Software GL renders the 2K picture at about 4 s a frame on 4 cores.
 - Night / fog / lamp light presets added for this story; fog thickens across Part 1 and clears for the starry beach in Part 2.
 - Captain Ruth Calloway wears shoulder-length hair under her cap so she reads as a woman at a glance.
 - The stranger in the doorway is a flat black silhouette with a fedora (the cliffhanger), revealed as the fisherman in Part 2.
+
+## v2 (2026-12-21, after review)
+- Detail pass: new plane model (plane.ts), cockpit and cabin interiors (interiors.ts), airport/beach/tower-room
+  detail (env.ts), search boats (boats.ts), globe with coastlines and a meridian ring; textures in detail.ts.
+- No narration: `python3 production/audio/flight_audio.py <1|2> --no-voice` -> audio/mix_novoice.wav (music + SFX,
+  SFX +4 dB, no ducking, -15 LUFS). Captions unchanged (timing still from voice/words.json).
+- Render: 50-frame chunks at 1440x2560, then
+  `./scripts/finish.sh flight-partN ../shorts/flight-partN/audio/mix_novoice.wav ../shorts/flight-partN/captions.ass`.
+  About 3.5 s/frame (P1 ~1 h 55 min, P2 ~1 h 55 min). QA: -15.0 / -15.1 LUFS, TP -1.2, no black frames.
