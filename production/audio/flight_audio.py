@@ -253,20 +253,24 @@ def sfx():
     return out
 
 def main(voice=True):
-    vx, sr = read_wav(os.path.join(SH, "voice", "voice.wav")); assert sr == SR, sr
+    # FLIGHT_VOICE_DIR: another narration fitted to the picture (e.g. shorts/flight-partN/voice_el from fit_narration.py);
+    # its words.json drives the ducking, while SFX stay on the picture's reference timing (WORDS). Outputs get "_el".
+    vdir = os.environ.get("FLIGHT_VOICE_DIR")
+    vx, sr = read_wav(os.path.join(vdir or os.path.join(SH, "voice"), "voice.wav")); assert sr == SR, sr
+    dwords = json.load(open(os.path.join(vdir, "words.json"))) if vdir else WORDS
     v = np.zeros(N); vm = vx.mean(0) if vx.ndim == 2 else vx; v[: min(N, len(vm))] = vm[:N]; v = st(v)
     b = score()
     m, _ = Mu.render(b, ref=-20.0); m = m[:, :N]
     s = sfx()
     Lv = integrated(v)
-    m = m * dbg(Lv - 10.0 + 3.0 - integrated(m)) * (duck(WORDS)[None, :] if voice else 1.0)
+    m = m * dbg(Lv - 10.0 + 3.0 - integrated(m)) * (duck(dwords)[None, :] if voice else 1.0)
     s = s * dbg(Lv - 12.0 - 6.0 + (0 if voice else 4.0) - integrated(s))   # no voice: SFX a little forward
     y = (v if voice else 0) + m + s   # no voice: captions carry the story, music + SFX only
     y = y * dbg(-15.0 - integrated(y))
     y = limiter(y, -1.2)
     fade = np.ones(N); k = ns(0.25); fade[-k:] = np.linspace(1, 0, k); y *= fade[None, :]
     od = os.path.join(SH, "audio"); os.makedirs(od, exist_ok=True)
-    tag = "" if voice else "_novoice"
+    tag = ("_el" if vdir else "") if voice else "_novoice"
     write_wav(os.path.join(od, f"mix{tag}.wav"), y)
     with open(os.path.join(od, f"cues{tag}.md"), "w") as f:
         f.write(f"# The Flight That Disappeared, part {PART}: sound cues\n\n")

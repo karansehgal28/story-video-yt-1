@@ -43,3 +43,14 @@ Software GL renders the 2K picture at about 4 s a frame on 4 cores.
   slow push, captions "Who walked off that plane?" / "Watch Part 2 →" (captions_cta.ass, styles Cta1/Cta2), audio tail
   from `production/audio/cta_tail.py` (impact + drone) -> audio/mix_novoice_cta.wav. Built with ffmpeg: endcard.mp4
   from the last picture frame, concat with picture.mp4, burn captions_cta.ass -> out/flight-part1/final_cta.mp4 (68.7 s).
+
+## v3 (2026-12-21): Karan's ElevenLabs narration (voice "Jack John", Eleven v3, from SCRIPT_v2_elevenlabs.md)
+- Takes fitted to the existing picture with `production/tools/fit_narration.py` (inner pauses cut to 0.1 s, uniform
+  tempo 1.105 for Part 1 and 1.16 for Part 2) -> shorts/flight-partN/voice_el/{voice.wav,words.json,fit.md}. Part 1's take was
+  cut at 79.4 s; its "So who walked off that plane? Watch Part 2." line is voice_el/cta.wav, placed on the end card at 65.14 s.
+- Mix: `FLIGHT_VOICE_DIR=../../shorts/flight-partN/voice_el python3 flight_audio.py N` -> audio/mix_el.wav (SFX stay
+  on the picture's reference timing; ducking follows the new words). Part 1: `cta_tail.py mix_el.wav mix_el_cta.wav 3.5
+  voice_el/cta.wav 65.14 -16.5`.
+- Captions: make_captions.py with SCRIPT_captions.md + voice_el/words.json -> captions_el.ass (Part 2: "suitcase? It
+  was full" edited by hand to match the take); Part 1 adds the Cta1/Cta2 end-card lines -> captions_el_cta.ass.
+- No re-render: picture.mp4 (+ endcard.mp4 for Part 1) re-encoded with the new captions -> out/flight-partN/final_el.mp4.

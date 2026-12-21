@@ -1,0 +1,90 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1440
+PlayResY: 2560
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Inter SemiBold,120,&H00FFFFFF,&H00FFFFFF,&H00241726,&H80000000,0,0,0,0,100,100,0,0,1,6,4,2,110,110,700,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.09,0:00:01.83,Cap,,0,0,0,,In 1962
+Dialogue: 0,0:00:01.83,0:00:02.79,Cap,,0,0,0,,Flight 412 took
+Dialogue: 0,0:00:02.79,0:00:03.25,Cap,,0,0,0,,off with thirty-one
+Dialogue: 0,0:00:03.25,0:00:04.68,Cap,,0,0,0,,people on board
+Dialogue: 0,0:00:04.72,0:00:05.84,Cap,,0,0,0,,and simply vanished
+Dialogue: 0,0:00:05.84,0:00:06.80,Cap,,0,0,0,,It's a forty-minute
+Dialogue: 0,0:00:06.80,0:00:08.00,Cap,,0,0,0,,hop between two islands
+Dialogue: 0,0:00:08.00,0:00:08.72,Cap,,0,0,0,,and Captain Ruth
+Dialogue: 0,0:00:08.72,0:00:09.53,Cap,,0,0,0,,Calloway has flown
+Dialogue: 0,0:00:09.53,0:00:11.06,Cap,,0,0,0,,it a thousand times
+Dialogue: 0,0:00:11.06,0:00:11.84,Cap,,0,0,0,,Tonight the fog
+Dialogue: 0,0:00:11.84,0:00:12.57,Cap,,0,0,0,,is so thick
+Dialogue: 0,0:00:12.57,0:00:13.02,Cap,,0,0,0,,she can't see
+Dialogue: 0,0:00:13.02,0:00:14.13,Cap,,0,0,0,,her own wingtips
+Dialogue: 0,0:00:14.13,0:00:14.86,Cap,,0,0,0,,so she flies
+Dialogue: 0,0:00:14.86,0:00:15.50,Cap,,0,0,0,,by the compass
+Dialogue: 0,0:00:15.50,0:00:16.37,Cap,,0,0,0,,In the front row
+Dialogue: 0,0:00:16.37,0:00:16.95,Cap,,0,0,0,,a salesman hugs
+Dialogue: 0,0:00:16.95,0:00:17.85,Cap,,0,0,0,,a heavy suitcase
+Dialogue: 0,0:00:17.85,0:00:18.90,Cap,,0,0,0,,he refused to
+Dialogue: 0,0:00:18.90,0:00:19.44,Cap,,0,0,0,,check in
+Dialogue: 0,0:00:19.44,0:00:20.22,Cap,,0,0,0,,Ten minutes in
+Dialogue: 0,0:00:20.22,0:00:20.69,Cap,,0,0,0,,he slides it
+Dialogue: 0,0:00:20.69,0:00:21.48,Cap,,0,0,0,,under his seat
+Dialogue: 0,0:00:21.48,0:00:22.10,Cap,,0,0,0,,right behind
+Dialogue: 0,0:00:22.10,0:00:22.84,Cap,,0,0,0,,the cockpit
+Dialogue: 0,0:00:22.84,0:00:24.34,Cap,,0,0,0,,At that exact moment
+Dialogue: 0,0:00:24.34,0:00:25.20,Cap,,0,0,0,,the compass needle
+Dialogue: 0,0:00:25.20,0:00:26.08,Cap,,0,0,0,,begins to creep
+Dialogue: 0,0:00:26.08,0:00:26.82,Cap,,0,0,0,,Twenty minutes in
+Dialogue: 0,0:00:26.82,0:00:27.57,Cap,,0,0,0,,the radio fades
+Dialogue: 0,0:00:27.57,0:00:28.46,Cap,,0,0,0,,to static
+Dialogue: 0,0:00:28.46,0:00:29.27,Cap,,0,0,0,,Forty minutes in
+Dialogue: 0,0:00:29.27,0:00:30.06,Cap,,0,0,0,,the airport should
+Dialogue: 0,0:00:30.06,0:00:31.14,Cap,,0,0,0,,be right below them
+Dialogue: 0,0:00:31.14,0:00:31.53,Cap,,0,0,0,,There's only
+Dialogue: 0,0:00:31.53,0:00:32.47,Cap,,0,0,0,,black water
+Dialogue: 0,0:00:32.47,0:00:33.13,Cap,,0,0,0,,On the ground
+Dialogue: 0,0:00:33.13,0:00:34.08,Cap,,0,0,0,,the radar blip
+Dialogue: 0,0:00:34.08,0:00:35.09,Cap,,0,0,0,,blinks once
+Dialogue: 0,0:00:35.09,0:00:35.57,Cap,,0,0,0,,and is gone
+Dialogue: 0,0:00:35.57,0:00:36.47,Cap,,0,0,0,,By sunrise
+Dialogue: 0,0:00:36.47,0:00:37.52,Cap,,0,0,0,,twelve boats and six
+Dialogue: 0,0:00:37.52,0:00:38.32,Cap,,0,0,0,,planes are searching
+Dialogue: 0,0:00:38.32,0:00:38.94,Cap,,0,0,0,,the sea
+Dialogue: 0,0:00:38.94,0:00:39.94,Cap,,0,0,0,,They find no oil
+Dialogue: 0,0:00:39.94,0:00:40.85,Cap,,0,0,0,,no wreckage
+Dialogue: 0,0:00:40.85,0:00:41.49,Cap,,0,0,0,,not a single
+Dialogue: 0,0:00:41.49,0:00:42.19,Cap,,0,0,0,,seat cushion
+Dialogue: 0,0:00:42.19,0:00:42.86,Cap,,0,0,0,,Luckily
+Dialogue: 0,0:00:42.86,0:00:43.94,Cap,,0,0,0,,the weather stays calm
+Dialogue: 0,0:00:43.94,0:00:44.63,Cap,,0,0,0,,Unluckily
+Dialogue: 0,0:00:44.63,0:00:45.81,Cap,,0,0,0,,that means the fog
+Dialogue: 0,0:00:45.81,0:00:46.61,Cap,,0,0,0,,never lifts
+Dialogue: 0,0:00:46.61,0:00:47.58,Cap,,0,0,0,,After three days
+Dialogue: 0,0:00:47.58,0:00:48.65,Cap,,0,0,0,,the newspapers call
+Dialogue: 0,0:00:48.65,0:00:49.13,Cap,,0,0,0,,it the flight
+Dialogue: 0,0:00:49.13,0:00:49.96,Cap,,0,0,0,,that disappeared
+Dialogue: 0,0:00:49.96,0:00:50.84,Cap,,0,0,0,,The families gather
+Dialogue: 0,0:00:50.84,0:00:51.19,Cap,,0,0,0,,at the end
+Dialogue: 0,0:00:51.19,0:00:51.93,Cap,,0,0,0,,of the runway
+Dialogue: 0,0:00:51.93,0:00:52.45,Cap,,0,0,0,,and light a row
+Dialogue: 0,0:00:52.45,0:00:53.31,Cap,,0,0,0,,of candles
+Dialogue: 0,0:00:53.31,0:00:53.74,Cap,,0,0,0,,Then
+Dialogue: 0,0:00:53.74,0:00:54.49,Cap,,0,0,0,,at two in the morning
+Dialogue: 0,0:00:54.49,0:00:55.55,Cap,,0,0,0,,on the fourth night
+Dialogue: 0,0:00:55.55,0:00:55.82,Cap,,0,0,0,,the tower
+Dialogue: 0,0:00:55.82,0:00:56.94,Cap,,0,0,0,,radio crackles
+Dialogue: 0,0:00:56.94,0:00:58.02,Cap,,0,0,0,,and Flight 412
+Dialogue: 0,0:00:58.02,0:00:58.92,Cap,,0,0,0,,asks to land
+Dialogue: 0,0:00:58.92,0:00:59.35,Cap,,0,0,0,,It touches down
+Dialogue: 0,0:00:59.35,0:01:00.70,Cap,,0,0,0,,between the candles
+Dialogue: 0,0:01:00.70,0:01:01.08,Cap,,0,0,0,,and the door
+Dialogue: 0,0:01:01.08,0:01:01.85,Cap,,0,0,0,,swings open
+Dialogue: 0,0:01:01.85,0:01:02.95,Cap,,0,0,0,,Thirty-one people boarded
+Dialogue: 0,0:01:02.95,0:01:03.82,Cap,,0,0,0,,Flight 412
+Dialogue: 0,0:01:03.82,0:01:05.11,Cap,,0,0,0,,Thirty-two walk off
