@@ -1,0 +1,96 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1440
+PlayResY: 2560
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Inter SemiBold,120,&H00FFFFFF,&H00FFFFFF,&H00241726,&H80000000,0,0,0,0,100,100,0,0,1,6,4,2,110,110,700,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.14,0:00:01.92,Cap,,0,0,0,,Thirty-one people boarded
+Dialogue: 0,0:00:01.92,0:00:03.41,Cap,,0,0,0,,Flight 412
+Dialogue: 0,0:00:03.91,0:00:05.50,Cap,,0,0,0,,Thirty-two walked off
+Dialogue: 0,0:00:05.50,0:00:06.36,Cap,,0,0,0,,So who's the
+Dialogue: 0,0:00:06.36,0:00:07.76,Cap,,0,0,0,,extra passenger?
+Dialogue: 0,0:00:07.76,0:00:08.26,Cap,,0,0,0,,And where has
+Dialogue: 0,0:00:08.26,0:00:09.69,Cap,,0,0,0,,everyone been?
+Dialogue: 0,0:00:09.76,0:00:10.20,Cap,,0,0,0,,Back on the
+Dialogue: 0,0:00:10.20,0:00:10.94,Cap,,0,0,0,,first night
+Dialogue: 0,0:00:10.94,0:00:11.94,Cap,,0,0,0,,Captain Calloway followed
+Dialogue: 0,0:00:11.94,0:00:12.90,Cap,,0,0,0,,her compass all
+Dialogue: 0,0:00:12.90,0:00:13.34,Cap,,0,0,0,,the way out
+Dialogue: 0,0:00:13.34,0:00:14.43,Cap,,0,0,0,,to sea
+Dialogue: 0,0:00:14.46,0:00:15.34,Cap,,0,0,0,,With fifteen minutes
+Dialogue: 0,0:00:15.34,0:00:16.22,Cap,,0,0,0,,of fuel left
+Dialogue: 0,0:00:16.22,0:00:17.53,Cap,,0,0,0,,she spotted a strip
+Dialogue: 0,0:00:17.53,0:00:17.90,Cap,,0,0,0,,of white sand
+Dialogue: 0,0:00:17.90,0:00:19.26,Cap,,0,0,0,,and put the plane
+Dialogue: 0,0:00:19.26,0:00:20.42,Cap,,0,0,0,,down on a beach
+Dialogue: 0,0:00:20.42,0:00:21.26,Cap,,0,0,0,,Luckily
+Dialogue: 0,0:00:21.26,0:00:22.36,Cap,,0,0,0,,the sand was flat
+Dialogue: 0,0:00:22.36,0:00:23.54,Cap,,0,0,0,,and hard
+Dialogue: 0,0:00:23.54,0:00:24.40,Cap,,0,0,0,,Unluckily
+Dialogue: 0,0:00:24.40,0:00:25.30,Cap,,0,0,0,,the landing smashed
+Dialogue: 0,0:00:25.30,0:00:27.08,Cap,,0,0,0,,the radio to pieces
+Dialogue: 0,0:00:27.08,0:00:27.82,Cap,,0,0,0,,That night
+Dialogue: 0,0:00:27.82,0:00:28.89,Cap,,0,0,0,,they saw a campfire
+Dialogue: 0,0:00:28.89,0:00:30.42,Cap,,0,0,0,,further down the beach
+Dialogue: 0,0:00:30.42,0:00:31.49,Cap,,0,0,0,,Beside it sat
+Dialogue: 0,0:00:31.49,0:00:31.98,Cap,,0,0,0,,a skinny
+Dialogue: 0,0:00:31.98,0:00:33.24,Cap,,0,0,0,,bearded fisherman whose
+Dialogue: 0,0:00:33.24,0:00:34.04,Cap,,0,0,0,,boat had sunk
+Dialogue: 0,0:00:34.04,0:00:35.24,Cap,,0,0,0,,two years earlier
+Dialogue: 0,0:00:35.24,0:00:36.74,Cap,,0,0,0,,He'd been declared dead
+Dialogue: 0,0:00:36.74,0:00:37.50,Cap,,0,0,0,,He'd been living
+Dialogue: 0,0:00:37.50,0:00:38.68,Cap,,0,0,0,,on coconuts and crabs
+Dialogue: 0,0:00:38.68,0:00:39.48,Cap,,0,0,0,,ever since
+Dialogue: 0,0:00:39.48,0:00:40.36,Cap,,0,0,0,,He was also
+Dialogue: 0,0:00:40.36,0:00:41.26,Cap,,0,0,0,,the first to notice
+Dialogue: 0,0:00:41.26,0:00:42.72,Cap,,0,0,0,,their compass was lying
+Dialogue: 0,0:00:42.72,0:00:43.26,Cap,,0,0,0,,You see
+Dialogue: 0,0:00:43.26,0:00:44.18,Cap,,0,0,0,,a compass is just
+Dialogue: 0,0:00:44.18,0:00:45.18,Cap,,0,0,0,,a little magnet
+Dialogue: 0,0:00:45.18,0:00:45.72,Cap,,0,0,0,,pointing at a
+Dialogue: 0,0:00:45.72,0:00:46.70,Cap,,0,0,0,,giant one
+Dialogue: 0,0:00:46.70,0:00:47.52,Cap,,0,0,0,,the Earth
+Dialogue: 0,0:00:47.52,0:00:48.35,Cap,,0,0,0,,And the salesman's
+Dialogue: 0,0:00:48.35,0:00:49.40,Cap,,0,0,0,,suitcase? It was full
+Dialogue: 0,0:00:49.40,0:00:50.46,Cap,,0,0,0,,of horseshoe magnets
+Dialogue: 0,0:00:50.46,0:00:51.74,Cap,,0,0,0,,for a science fair
+Dialogue: 0,0:00:51.74,0:00:52.40,Cap,,0,0,0,,It's like trying
+Dialogue: 0,0:00:52.40,0:00:53.10,Cap,,0,0,0,,to hear your mum
+Dialogue: 0,0:00:53.10,0:00:53.98,Cap,,0,0,0,,calling from across
+Dialogue: 0,0:00:53.98,0:00:55.00,Cap,,0,0,0,,town while someone
+Dialogue: 0,0:00:55.00,0:00:55.78,Cap,,0,0,0,,yells your name
+Dialogue: 0,0:00:55.78,0:00:57.13,Cap,,0,0,0,,right in your ear
+Dialogue: 0,0:00:57.16,0:00:57.94,Cap,,0,0,0,,On the fourth night
+Dialogue: 0,0:00:57.94,0:00:59.02,Cap,,0,0,0,,the fog cleared
+Dialogue: 0,0:00:59.02,0:00:59.79,Cap,,0,0,0,,and the fisherman
+Dialogue: 0,0:00:59.79,0:01:00.24,Cap,,0,0,0,,pointed out the
+Dialogue: 0,0:01:00.24,0:01:01.36,Cap,,0,0,0,,North Star
+Dialogue: 0,0:01:01.36,0:01:02.42,Cap,,0,0,0,,The co-pilot rebuilt
+Dialogue: 0,0:01:02.42,0:01:03.13,Cap,,0,0,0,,the radio from
+Dialogue: 0,0:01:03.13,0:01:04.42,Cap,,0,0,0,,the cabin light wiring
+Dialogue: 0,0:01:04.42,0:01:05.18,Cap,,0,0,0,,and everyone left
+Dialogue: 0,0:01:05.18,0:01:05.88,Cap,,0,0,0,,their luggage on
+Dialogue: 0,0:01:05.88,0:01:06.72,Cap,,0,0,0,,the beach
+Dialogue: 0,0:01:06.72,0:01:07.60,Cap,,0,0,0,,At low tide
+Dialogue: 0,0:01:07.60,0:01:08.30,Cap,,0,0,0,,they raced down
+Dialogue: 0,0:01:08.30,0:01:09.05,Cap,,0,0,0,,the wet sand
+Dialogue: 0,0:01:09.05,0:01:09.80,Cap,,0,0,0,,and took off
+Dialogue: 0,0:01:09.80,0:01:11.70,Cap,,0,0,0,,steering by the stars
+Dialogue: 0,0:01:11.70,0:01:12.64,Cap,,0,0,0,,Waiting at the runway
+Dialogue: 0,0:01:12.64,0:01:13.44,Cap,,0,0,0,,with a candle
+Dialogue: 0,0:01:13.44,0:01:14.08,Cap,,0,0,0,,was a woman
+Dialogue: 0,0:01:14.08,0:01:14.80,Cap,,0,0,0,,who'd come to mourn
+Dialogue: 0,0:01:14.80,0:01:15.49,Cap,,0,0,0,,her sister on
+Dialogue: 0,0:01:15.49,0:01:16.18,Cap,,0,0,0,,the flight
+Dialogue: 0,0:01:16.18,0:01:16.97,Cap,,0,0,0,,She went home
+Dialogue: 0,0:01:16.97,0:01:18.14,Cap,,0,0,0,,with her sister
+Dialogue: 0,0:01:18.14,0:01:19.10,Cap,,0,0,0,,and the husband
+Dialogue: 0,0:01:19.10,0:01:19.78,Cap,,0,0,0,,she'd buried two
+Dialogue: 0,0:01:19.78,0:01:20.77,Cap,,0,0,0,,years ago

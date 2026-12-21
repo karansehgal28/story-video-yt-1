@@ -114,6 +114,21 @@ for item in filter(None, os.environ.get("FIT_SPANS", "").split(",")):
 for k in range(NS - 1):  # sentences must not overlap in the source
     if S[k]["b"] > S[k + 1]["a"]: S[k]["b"] = S[k + 1]["a"]
 
+if os.environ.get("FIT_NATURAL"):
+    # natural pace: keep the recording exactly as spoken (no squeezing, no tempo change); the picture is re-timed to it.
+    # voice.wav runs from 0.05 s before the first sentence to the end of the last; words.json gives the new times.
+    lead = 0.05; off = S[0]["a"] - lead; end = S[-1]["b"] + float(os.environ.get("FIT_TAIL", 0.25))
+    y = xn[int(max(0.0, off) * SR): int(end * SR)].copy()
+    y *= min(1.0, 0.89 / max(1e-9, np.abs(y).max()))
+    with wave.open(os.path.join(out, "voice.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y, -1, 1) * 32767).astype("<i2").tobytes())
+    words = [{"w": refw[i]["w"], "s": round(new_w[i] - off, 3), "e": round(new_e[i] - off, 3)} for i in range(len(refw))]
+    json.dump(words, open(os.path.join(out, "words.json"), "w"), indent=0)
+    rep = ["Natural pace (no tempo change)", "", "| # | source s | new start s | text |", "|---|---|---|---|"]
+    rep += [f"| {k + 1} | {sd['a']:.2f}-{sd['b']:.2f} | {sd['a'] - off:.2f} | {' '.join(toks[i] for i in sd['ids'])[:48]} |" for k, sd in enumerate(S)]
+    open(os.path.join(out, "fit.md"), "w").write("\n".join(rep) + "\n")
+    print("\n".join(rep)); print(f"length {len(y) / SR:.2f} s"); sys.exit(0)
+
 GAP, EARLY, LATE, INNER = 0.10, 0.30, 0.30, 0.10
 # time-stretch: "atempo" (WSOLA, built for speech: keeps a voice dry) or "rubberband" (phase vocoder: can sound phasey / echoey on speech)
 STRETCH = os.environ.get("FIT_STRETCH", "atempo")

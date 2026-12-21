@@ -3,7 +3,7 @@
 # Same standard mix as the pig war short: music ~-7 LU and SFX ~-18 LU under the voice, mix -15 LUFS, true peak <= -1.2 dBTP.
 import os, sys, json
 PART = int(sys.argv[1]) if len(sys.argv) > 1 else 1
-TOTALS = {1: 1956, 2: 2018}               # = TOTAL1 / TOTAL2 in video/src/videos/flight/story.ts
+TOTALS = {1: 2387, 2: 2423}               # = TOTAL1 / TOTAL2 in video/src/videos/flight/story.ts
 os.environ["PW_TOTAL"] = str(TOTALS[PART])
 import numpy as np
 from dsp import (SR, ns, rng, lp, hp, bp, pan, st, place, dbg, integrated, read_wav, write_wav, true_peak, colored, smooth_noise, phase)
