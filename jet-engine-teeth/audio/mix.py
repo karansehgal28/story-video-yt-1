@@ -89,28 +89,36 @@ def main(voice=True, tag=""):
         return x * (1 - k) + y * k
     s = carve(s, 5.0) * dbg(-5.0 * k)[None, :]
     m = carve(m, 3.0)
+    J = json.load(open(V + "lines.json"))
+    W = [q for L in J["lines"] for q in L["words"]]
+    room = lambda: [(q, 10 * np.log10((np.mean(vb[ns(q["s"]):ns(max(q["e"], q["s"] + 0.08))] ** 2) + 1e-12) / (np.mean(ob[ns(q["s"]):ns(max(q["e"], q["s"] + 0.08))] ** 2) + 1e-12))) for q in W]
+    # a word that would sit too close to a loud effect gets a little more space
+    vb, ob = bp(v.mean(0), 300, 5000, 2), bp((m + s).mean(0), 300, 5000, 2)
+    g = np.zeros(NN // 48 + 1)
+    pw = lambda x: np.convolve(x ** 2, np.ones(3840) / 3840, "same")[::1920] + 1e-12          # 80 ms windows, every 40 ms
+    pv, po = 10 * np.log10(pw(vb)), 10 * np.log10(pw(ob))
+    for n_, q in enumerate(W):
+        want, most = (14.0, 9.0) if n_ >= len(W) - 4 else (10.0, 5.0)        # the last words are the joke
+        for k in range(int(q["s"] * 25), int(np.ceil(max(q["e"], q["s"] + 0.08) * 25)) + 1):
+            if k < len(pv) and pv[k] > -46:
+                g[max(0, k * 40 - 40):k * 40 + 40] = np.maximum(g[max(0, k * 40 - 40):k * 40 + 40], np.clip(want - pv[k] + po[k], 0, most))
+    w = np.hanning(121); g = np.interp(np.arange(NN) / 48, np.arange(len(g)), np.convolve(g, w / w.sum(), "same"))
+    s = s * dbg(-g)[None, :]; m = m * dbg(-0.5 * g)[None, :]
     if not voice:
         v = v * 0
     x = v + m + s
     x = hp(x, 30)
     # gentle glue, then level
     e = follow(x, 0.004, 0.12)
-    x = x * dbg(-np.maximum(0, e + 9.0) * 0.45)[None, :]
+    x = x * dbg(-np.maximum(0, e + 8.0) * 0.25)[None, :]
     for _ in range(4):
         x = limiter(x * dbg(-14.0 - integrated(x)), -1.4)
     x = fades(x, 0.0, 0.006)
     write_wav(A + f"master{tag}.wav", x, 24)
     print("LUFS %.2f  TP %.2f  LRA %.2f" % (integrated(x), true_peak(x), lra(x)))
     # can every word be heard?
-    J = json.load(open(V + "lines.json"))
-    W = [q for L in J["lines"] for q in L["words"]] if "words" in J["lines"][0] else J["words"]
-    vb, ob = bp(v.mean(0), 300, 5000, 2), bp((m + s).mean(0), 300, 5000, 2)
-    bad = []
-    for q in W:
-        i0, i1 = ns(q["s"]), ns(max(q["e"], q["s"] + 0.08))
-        r = 10 * np.log10((np.mean(vb[i0:i1] ** 2) + 1e-12) / (np.mean(ob[i0:i1] ** 2) + 1e-12))
-        if r < 8:
-            bad.append((round(q["s"], 2), q.get("w", q.get("t")), round(r, 1)))
+    ob = bp((m + s).mean(0), 300, 5000, 2)
+    bad = [(round(q["s"], 2), q["w"], round(float(r), 1)) for q, r in room() if r < 8]
     print("words closer than 8 dB to the background:", bad)
     vi = integrated(v) if voice else 0
     print("voice %.1f  music bed %.1f  effects %.1f LUFS" % (vi, integrated(m), integrated(s)))

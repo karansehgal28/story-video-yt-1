@@ -20,7 +20,8 @@ def words(p):
     return [w for L in J["lines"] for w in L["words"]]
 
 
-def build(a=V + "lines_v7.json", b=V + "lines.json", tail=None):
+def build(a=V + "lines_v7.json", b=V + "lines.json", cuts={}):
+    """cuts: {written time of a scene change: word number it should land on instead}"""
     A, B = words(a), words(b)
     assert len(A) == len(B), (len(A), len(B))
     so, sn = np.array([w["s"] for w in A]), np.array([w["s"] for w in B])
@@ -30,7 +31,7 @@ def build(a=V + "lines_v7.json", b=V + "lines.json", tail=None):
     T = np.array([0.0] + CUTS + [END0]); to, tn = [0.0], [0.0]
     for x, y in zip(T[:-1], T[1:]):                                 # one smooth pace inside each shot, bent only for its key moments
         k = [x] + [h for h in HITS if x + 0.25 < h < y - 0.25] + [y]
-        kn = [w(q) for q in k]
+        kn = [float(sn[cuts[str(q)]]) if str(q) in cuts else w(q) for q in k]
         g = np.linspace(x, y, max(3, int((y - x) * 200)))
         v = np.interp(g, k, kn) if len(k) == 2 else PchipInterpolator(k, kn)(g)
         to += list(g[1:]); tn += list(v[1:])

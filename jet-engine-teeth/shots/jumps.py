@@ -3,6 +3,7 @@ import os, sys
 sys.path.insert(0, "/home/claude/jet/shots")
 import cv2, numpy as np
 import make
+import timemap
 d = sys.argv[1]
 a, b = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (0, make.N)
 cv2.setNumThreads(1)
@@ -20,7 +21,7 @@ for i in range(a + 1, b):
     p, q = small(i - 1), small(i)
     if p is not None and q is not None:
         D[i] = float(np.abs(p - q).mean())
-cut = {int(round(T * 30)): v for T, v in make.TR.items()}
+cut = {int(round(timemap.new(T) * 30)): v for T, v in make.TR.items()}
 for i in sorted(D):
     near = [abs(i - c) <= max(1, v[1] // 2 + 1) for c, v in cut.items()]
     if any(near):

@@ -1,5 +1,6 @@
 """One recorded narration file -> word times, cleaned-up voice tracks, and the time map that moves the film to it.
-take.py <audio file> [longest pause kept, seconds: 0.5]      The voice is never sped up or slowed down."""
+take.py <audio file> [settings.json]      The voice is never sped up or slowed down.
+settings: {"most": longest pause kept (s), "pauses": [[moment in the recording, pause to keep there (s)], ...], "special": {"line number": dB louder or quieter}, "words": {"word number": start (s) in the trimmed take}, "lift": [[from, to, dB], ...], "cuts": {"written time of a scene change": word number it should land on}}"""
 import difflib
 import glob
 import json
@@ -14,11 +15,10 @@ import soundfile as sf
 V = "/home/claude/jet/voice/"
 sys.path.insert(0, V)
 import fit
+import tone
 
 SR = 48000
 norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
-TONE = ("highpass=f=75,equalizer=f=170:t=q:w=1.0:g=1.8,equalizer=f=400:t=q:w=1.2:g=-2.0,equalizer=f=3200:t=q:w=0.9:g=3.0,equalizer=f=9500:t=q:w=0.8:g=2.0,"
-        "acompressor=threshold=-24dB:ratio=4:attack=3:release=70:makeup=4,asoftclip=type=tanh:param=1.1,acompressor=threshold=-14dB:ratio=3:attack=1:release=50:makeup=2,deesser=i=0.3")
 
 
 def decode(p, sr, af="anull"):
@@ -39,21 +39,24 @@ def quiet(x, sr, th=None):
     return [(a / 200, b / 200) for a, b in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)) if b - a >= 12]
 
 
-def shorten(x, sr, most):
-    """Cuts dead air at both ends and the middle out of pauses longer than `most`; words are left alone."""
-    Q = quiet(x, sr); n = len(x) / sr
+def shorten(x, sr, most, pauses=()):
+    """Cuts dead air at both ends, and the quietest part out of pauses that are longer than wanted; words are left alone."""
+    Q = quiet(x, sr); n = len(x) / sr; e = level(x, sr, 10)[:: sr // 200]
     a0 = Q[0][1] - 0.02 if Q and Q[0][0] < 0.02 else 0.0
     a1 = Q[-1][0] + 0.12 if Q and Q[-1][1] > n - 0.02 else n
-    keep, at = [], max(0.0, a0)
+    keep, at, off, moved = [], max(0.0, a0), max(0.0, a0), []
     for a, b in Q:
-        if a > a0 + 0.05 and b < a1 and b - a > most:
-            m = (b - a - most) / 2; mid = (a + b) / 2
-            keep.append((at, mid - m)); at = mid + m
-    keep.append((at, a1)); out = []
+        want = next((w for t, w in pauses if a - 0.02 <= t <= b + 0.02), most)
+        m = b - a - want
+        if a > a0 + 0.05 and b < min(a1, n - 0.02) and m > 0.02:
+            i0, i1, k = int((a + 0.03) * 200), int((b - 0.03) * 200), max(1, int(m * 200))
+            c = [e[i:i + k].max() for i in range(i0, max(i0 + 1, i1 - k + 1))]; i = i0 + int(np.argmin(c))
+            keep.append((at, i / 200)); at = (i + k) / 200; off += k / 200; moved.append("%.2f:-%.2f(%d dB)" % (a, k / 200, 20 * np.log10(min(c) + 1e-9)))
+    keep.append((at, min(a1, n))); f = int(0.006 * sr); out = np.zeros(0, np.float32)
     for a, b in keep:
-        y = x[int(a * sr):int(b * sr)].copy(); k = min(len(y) // 2, int(0.005 * sr)); y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k); out.append(y)
-    print("pauses trimmed:", len(keep) - 1, " length %.2f s -> %.2f s" % (n, sum(map(len, out)) / sr))
-    return np.concatenate(out)
+        y = x[int(round(a * sr)):int(round(b * sr))].copy(); u = np.linspace(0, 1, f, dtype=np.float32); y[:f] *= u; y[-f:] *= u[::-1]; out = np.concatenate([out, y])
+    print("pauses trimmed:", len(keep) - 1, " length %.2f s -> %.2f s\n " % (n, len(out) / sr), " ".join(moved))
+    return out
 
 
 def hear(x):
@@ -77,8 +80,8 @@ def hear(x):
     return [w for w in W if norm(w[0])]
 
 
-def main(path, most=0.5):
-    y = shorten(decode(path, SR), SR, most)
+def main(path, cfg={}):
+    y = shorten(decode(path, SR), SR, cfg.get("most", 0.5), cfg.get("pauses", ()))
     sf.write(V + "take_48k.wav", y, SR, subtype="PCM_24")
     H = hear(decode(V + "take_48k.wav", 16000)); J = json.load(open(V + "lines_v7.json"))
     S = [(i, w["w"]) for i, L in enumerate(J["lines"]) for w in L["words"]]
@@ -94,12 +97,17 @@ def main(path, most=0.5):
     ok = [k for k, q in enumerate(st) if q is not None]; print("words placed: %d of %d" % (len(ok), len(S)))
     n = len(y) / SR; st = np.interp(range(len(S)), ok + [len(S)], [st[k] for k in ok] + [n])
     st = np.maximum.accumulate(np.maximum(0, np.array(st) - 0.03)); st[0] = 0.0
+    deep = level(y, SR, 10)
     for a, b in quiet(y, SR):                                      # a word after a pause starts where the sound starts
+        if deep[int(a * SR):int(b * SR)].min() > 0.0013:             # a soft consonant or a whisper, not a pause
+            continue
         k = int(np.searchsorted(st, a - 0.05))
         if 0 < k < len(st) and st[k] < b:
             st[k] = b - 0.02
             while k + 1 < len(st) and st[k + 1] < st[k] + 0.08:
                 st[k + 1] = st[k] + 0.08; k += 1
+    for i, t in cfg.get("words", {}).items():                      # starts set by hand (whispers)
+        st[int(i)] = t
     e = level(y, SR); th = np.percentile(e, 95) * 0.06; k = 0
     for L in J["lines"]:
         for w in L["words"]:
@@ -107,9 +115,12 @@ def main(path, most=0.5):
             w["s"], w["e"] = round(float(a), 3), round(float(min(b, a + (z[-1] / SR + 0.02 if len(z) else b - a))), 3); k += 1
         L["s"], L["e"] = L["words"][0]["s"], L["words"][-1]["e"]
     J["tag"], J["total"] = "take", round(n, 3); json.dump(J, open(V + "lines.json", "w"), indent=1)
-    fit.build()
+    fit.build(cuts=cfg.get("cuts", {}))
     import importlib, timemap; importlib.reload(timemap)
-    N = int((timemap.END + 0.4) * SR); x = decode(V + "take_48k.wav", SR, TONE)[:N]; x = np.pad(x, (0, N - len(x)))
+    for a, b, db in cfg.get("lift", ()):                           # a swallowed syllable gets some help
+        t = np.arange(len(y)) / SR; y = y * 10 ** (db / 20 * np.clip(np.minimum((t - a) / 0.03 + 1, (b - t) / 0.03 + 1), 0, 1))
+    N = int((timemap.END + 0.4) * SR); x, pk = tone.power(y, J["lines"], {int(k): v for k, v in cfg.get("special", {}).items()}); x = np.pad(x[:N], (0, max(0, N - len(x))))
+    print("voice peak before the soft ceiling %.2f" % pk)
     m = np.zeros(N)                                                # 1 while the boss is being quoted
     for i, L in enumerate(J["lines"]):
         if L["who"].startswith("b"):
@@ -121,4 +132,4 @@ def main(path, most=0.5):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 0.5)
+    main(sys.argv[1], json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {})
