@@ -12,6 +12,7 @@ import numpy as np
 
 import defs
 import make
+import timemap
 
 J = "/home/claude/jet/"
 LAY = {"05": "05E", "07": "07J", "35": "35M", "23a": "23aL", "24a": "24aL", "30a": "30aL"}
@@ -24,7 +25,7 @@ cv2.setNumThreads(int(os.environ.get("TH", "1")))
 
 def need(i):
     """Shots seen in picture i."""
-    t = i / make.FPS
+    t = timemap.old(i / make.FPS)
     for T, tr in make.TR.items():
         n = tr[1]
         if n and T - n / 2 / make.FPS <= t < T + n / 2 / make.FPS - 1e-6:

@@ -4,12 +4,13 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, "/home/claude/jet/audio")
+sys.path[:0] = ["/home/claude/jet/audio", "/home/claude/jet/shots"]
 from dsp import *
 from instruments import *
 from instruments import _env
+import timemap as TM
+from timemap import END, span as L
 
-END = 63.85
 N = ns(END + 1.5)
 P = {"C": 0, "C#": 1, "Db": 1, "D": 2, "Eb": 3, "D#": 3, "E": 4, "F": 5, "F#": 6, "Gb": 6, "G": 7, "G#": 8, "Ab": 8, "A": 9, "Bb": 10, "B": 11}
 
@@ -62,12 +63,23 @@ def tick(vel=0.4, r=None, dur=0.05):
     return fades(hp(r.standard_normal(len(t)), 7500) * np.exp(-t / (dur * 0.28)) * vel * 0.6, 0.0005, 0.01)
 
 
+# written times of notes that belong to something on screen; every other note keeps a steady pulse inside its section
+HITS = np.array(sorted([3.36, 3.48, 14.13, 14.70, 15.47, 17.20, 17.55, 17.80, 18.05, 18.30, 19.18, 24.35, 24.75, 25.20, 27.24, 29.10, 29.36, 32.42, 32.88, 33.34, 33.80, 34.5, 34.9, 36.05, 36.35, 36.65, 37.97, 39.60, 41.05, 41.1,
+                        49.16, 50.86, 51.74, 52.42, 52.80, 55.20, 57.28, 58.98, 62.78] + [9.0 + 0.13 * i for i in range(6)] + [16.02 + 0.098 * i for i in range(12)] + [28.10 + 0.24 * i for i in range(4)]))
+
+
+def when(t):
+    """Written time -> film time."""
+    return TM.new(t) if np.abs(HITS - t).min() < 0.002 else TM.bar(t)
+
+
 class Band:
     def __init__(self):
         self.dry = np.zeros((2, N)); self.wet = np.zeros((2, N)); self.r = rng(77)
 
-    def put(self, x, t, g=1.0, p=0.0, w=0.25):
+    def put(self, x, t, g=1.0, p=0.0, w=0.25, off=0.0):
         x = pan(x, p) if np.ndim(x) == 1 else x
+        t = when(t) + off
         place(self.dry, x, t + self.r.normal(0, 0.0025), g); place(self.wet, x, t, g * w)
 
     # ---- players
@@ -76,13 +88,13 @@ class Band:
 
     def stab(self, t, notes, v=0.42, d=0.35):
         for i, s in enumerate(notes):
-            self.put(pluck(hz(s), v, self.r, d, 0.62, 0.13), t + 0.004 * i, 0.55, 0.32 - 0.12 * i, 0.32)
+            self.put(pluck(hz(s), v, self.r, d, 0.62, 0.13), t, 0.55, 0.32 - 0.12 * i, 0.32, 0.004 * i)
 
     def clar(self, t, s, d, v=0.5, bend=0.0, p=0.22):
-        self.put(reed(hz(s), d, v, self.r, bend=bend), t, 0.42, p, 0.30)
+        self.put(reed(hz(s), d * TM.pace(t), v, self.r, bend=bend), t, 0.42, p, 0.30)
 
     def bsn(self, t, s, d, v=0.6, bend=0.0):
-        self.put(reed(hz(s), d, v, self.r, low=True, bend=bend), t, 0.50, -0.22, 0.25)
+        self.put(reed(hz(s), d * TM.pace(t), v, self.r, low=True, bend=bend), t, 0.50, -0.22, 0.25)
 
     def gl(self, t, s, v=0.45, p=0.35):
         self.put(glock(hz(s), v, self.r, 1.1), t, 0.26, p, 0.45)
@@ -94,7 +106,7 @@ class Band:
         self.put(musicbox(hz(s), v, self.r, 1.5), t, 0.40, p, 0.55)
 
     def tuba(self, t, s, d=0.28, v=0.6):
-        self.put(brass(hz(s), d, v, self.r, "tuba"), t, 0.24, -0.1, 0.2)
+        self.put(brass(hz(s), d * TM.pace(t), v, self.r, "tuba"), t, 0.24, -0.1, 0.2)
 
     def horn(self, t, notes, d=0.3, v=0.6, kind="stab"):
         for i, s in enumerate(notes):
@@ -108,8 +120,9 @@ class Band:
 
     def sw(self, t0, t1, v=0.4):
         """Cymbal swell that peaks at t1."""
-        m = ns(t1 - t0); x = hp(colored(m, self.r, 0.3), 3500) * (np.arange(m) / m) ** 2.6 * v * 0.12
-        self.put(widen(x, self.r), t0, 1.0, 0, 0.3)
+        a, e = TM.new(t0), TM.new(t1)
+        m = ns(e - a); x = hp(colored(m, self.r, 0.3), 3500) * (np.arange(m) / m) ** 2.6 * v * 0.12
+        x = widen(x, self.r); place(self.dry, x, a + self.r.normal(0, 0.0025), 1.0); place(self.wet, x, a, 0.3)
 
 
 def score():
@@ -143,7 +156,7 @@ def score():
     for x, s, d in ((0, "C5", 0.9), (1, "F5", 0.9), (2, "A5", 1.4), (3.5, "G5", 0.45), (4, "F5", 0.9), (5, "D5", 0.9), (6, "G5", 1.4), (7.5, "F5", 0.45), (8, "E5", 1.5)):
         b.vb(t0 + x * q, s, 0.55); b.clar(t0 + x * q, m2(s, -12), d * q * 0.9, 0.42)
     b.sw(8.2, 9.02, 0.6)
-    pd = pad([hz(s) for s in ("F3", "C4", "A4", "F5")], 2.0, 0.5, r, 0.35, 0.6, 1600)     # over the map and the clouds
+    pd = pad([hz(s) for s in ("F3", "C4", "A4", "F5")], L(9.0, 2.0), 0.5, r, 0.35, 0.6, 1600)     # over the map and the clouds
     b.put(pd, 9.0, 0.20, 0, 0.6)
     for i, s in enumerate(("F5", "A5", "C6", "F6", "A6", "C7")):
         b.gl(9.00 + i * 0.13, s, 0.5, -0.4 + 0.15 * i)
@@ -198,7 +211,7 @@ def score():
     for t, s, d in ((32.42, "D4", 0.40), (32.88, "C4", 0.40), (33.34, "Bb3", 0.40), (33.80, "A3", 0.50)):   # left alone
         b.clar(t, s, d, 0.42); b.bass(t, m2(s, -24), 0.5, 0.6)
     # ------------------------------------------------------------ E  takeoff day (34.35 - 46.25)
-    b.put(pad([hz(s) for s in ("D2", "A2", "D3", "F3")], 3.4, 0.6, r, 0.5, 0.5, 700, trem=lambda t: 0.8 + 0.2 * np.sin(TAU * 8 * t)), 34.35, 0.24, 0, 0.5)
+    b.put(pad([hz(s) for s in ("D2", "A2", "D3", "F3")], L(34.35, 3.4), 0.6, r, 0.5, 0.5, 700, trem=lambda t: 0.8 + 0.2 * np.sin(TAU * 8 * t)), 34.35, 0.24, 0, 0.5)
     b.sw(34.2, 34.62, 0.4)
     q = (42.25 - 34.35) / 16
     for i in range(16):
@@ -215,7 +228,7 @@ def score():
     b.sw(37.0, 37.92, 0.6)
     b.horn(37.97, ("D3", "Ab3"), 0.35, 0.5, "horn"); b.bsn(37.97, "D2", 0.30, 0.8)            # uh-oh
     b.horn(39.60, ("Eb3", "A3"), 0.25, 0.42, "horn"); b.horn(41.05, ("E3", "Bb3"), 0.45, 0.5, "horn")
-    b.put(pad([hz(s) for s in ("E3", "Bb3", "D4")], 1.1, 0.5, r, 0.5, 0.2, 1100, trem=lambda t: 0.7 + 0.3 * np.sin(TAU * 11 * t)), 41.1, 0.22, 0, 0.4)
+    b.put(pad([hz(s) for s in ("E3", "Bb3", "D4")], L(41.1, 1.1), 0.5, r, 0.5, 0.2, 1100, trem=lambda t: 0.7 + 0.3 * np.sin(TAU * 11 * t)), 41.1, 0.22, 0, 0.4)
     q = (46.25 - 42.25) / 8                                       # the boss is delighted
     for i in range(8):
         s, ch = (("F2", ("A4", "C5", "F5")), ("C2", ("Bb4", "C5", "E5")))[(i // 2) % 2]
@@ -224,7 +237,7 @@ def score():
         b.clar(42.25 + x * q, m2(s, -12), d * q, 0.55); b.gl(42.25 + x * q, s, 0.35)
     # ------------------------------------------------------------ F  the wave (46.25 - 52.15)
     q = (52.15 - 46.25) / 12
-    b.put(pad([hz(s) for s in ("D2", "A2", "F3", "G#3")], 5.4, 0.7, r, 0.8, 0.4, 900, trem=lambda t: 0.75 + 0.25 * np.sin(TAU * 9 * t)), 46.25, 0.28, 0, 0.4)
+    b.put(pad([hz(s) for s in ("D2", "A2", "F3", "G#3")], L(46.25, 5.4), 0.7, r, 0.8, 0.4, 900, trem=lambda t: 0.75 + 0.25 * np.sin(TAU * 9 * t)), 46.25, 0.28, 0, 0.4)
     for i in range(12):
         t = 46.25 + i * q
         b.tim(t, ("D2", "D2", "A2", "D2")[i % 4], 0.50 + 0.03 * i, 0.9); b.bass(t, ("D2", "D2", "Eb2", "D2")[i % 4], 0.8); b.bass(t + q / 2, ("A1", "D2", "D2", "C#2")[i % 4], 0.6)
@@ -234,7 +247,7 @@ def score():
     b.sw(48.4, 49.14, 0.7); b.sw(50.3, 50.84, 0.7)
     # ------------------------------------------------------------ G  gentle swirls (52.15 - 57.25)
     b.horn(52.42, ("A2", "E3", "A3"), 0.18, 0.8); b.tim(52.42, "A2", 0.9, 0.9); b.put(snap(0.6, r), 52.80, 0.5, 0, 0.4)
-    b.put(pad([hz(s) for s in ("D3", "A3", "F#4", "A4", "E5")], 3.7, 0.6, r, 0.5, 0.6, 2200), 53.10, 0.30, 0, 0.8)
+    b.put(pad([hz(s) for s in ("D3", "A3", "F#4", "A4", "E5")], L(53.10, 3.7), 0.6, r, 0.5, 0.6, 2200), 53.10, 0.30, 0, 0.8)
     q = 0.51 / 2
     for i in range(16):
         ch = ("D5", "F#5", "A5", "D6", "E6", "D6", "A5", "F#5") if i < 8 else ("D5", "G5", "B5", "D6", "G6", "D6", "B5", "G5")

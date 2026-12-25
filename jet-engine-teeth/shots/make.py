@@ -13,9 +13,10 @@ import numpy as np
 import act
 import defs
 import film
+import timemap
 
 FPS = 30
-N = int(round(defs.END * FPS))
+N = int(round(timemap.END * FPS))
 # how each cut is softened: (kind, frames, direction)
 D, W_, C = "dissolve", "whip", "cut"
 TR = {2.85: (D, 5), 3.90: (W_, 8, 1), 6.70: (D, 7), 9.00: (D, 6), 9.95: ("push", 8), 11.15: (D, 7), 13.12: (D, 5), 14.50: ("push", 6), 15.95: (W_, 7, -1), 17.25: (D, 4), 19.35: (D, 6), 21.35: (W_, 8, 1),
@@ -52,7 +53,7 @@ def zoom(P, k, cx=0.5, cy=0.46, blur=0.0):
 
 
 def picture(i, w=1080, h=1920):
-    t = i / FPS
+    t = timemap.old(i / FPS)
     for T, tr in TR.items():
         kind, n = tr[0], tr[1]
         if kind == C or n == 0:

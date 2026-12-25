@@ -4,12 +4,15 @@ import os
 
 import numpy as np
 
+import timemap
+
 _e = None
 P = "/home/claude/jet/voice/mix.wav"
 
 
 def at(t):
     global _e
+    t = timemap.new(t)
     if _e is None:
         import wave
         f = P if os.path.exists(P) else None

@@ -1,13 +1,16 @@
 """Word-timed captions: plain Inter, white with a black outline, one to three words at a time."""
 import json
 import re
+import sys
 
 import numpy as np
 import skia
 
+sys.path.insert(0, "/home/claude/jet/shots")
+from timemap import END
+
 W, H = 1080, 1920
 FPS = 30
-END = 63.85
 Y = 0.705
 F = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 LINK = {"a", "an", "the", "to", "of", "his", "into", "at", "on", "and", "for", "as", "so", "it's", "is", "in", "or", "but", "he", "if", "their", "your", "like", "are", "out", "by", "every", "they'll"}

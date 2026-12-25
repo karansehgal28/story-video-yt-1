@@ -30,6 +30,10 @@ No AI-generated pictures or video.
 * `shots/ok.txt` lists the shots the workers may render; `shots/left.py` says what is still missing.
 
 ## Changing it
-* New narration: put the take in, rebuild `voice/lines.json`, then retime the pictures to it (never speed the voice up).
+* New narration (one audio file of the whole script; it is never sped up or slowed down):
+  1. `voice/venv/bin/python voice/take.py <file>` finds every word, writes `voice/lines.json` and the voice tracks, and builds `voice/timemap.json`.
+  2. `audio/score.py`, `audio/fx.py` and `audio/mix.py` rebuild the soundtrack; pictures, captions, music and effects all follow the time map (`shots/timemap.py`).
+  3. Render all frames into a new folder with `shots/worker.py`, then `shots/finish.py`.
+  Shots and sounds stay written in the seconds of the first narration (`voice/lines_v7.json`). Delete `voice/timemap.json` and copy `lines_v7.json` over `lines.json` to go back.
 * One shot: edit it in `shots/act.py`, delete its frames, run `shots/worker.py` again, then `shots/finish.py`.
 * Paths are written as `/home/claude/jet/`; unpack there or change the prefix.

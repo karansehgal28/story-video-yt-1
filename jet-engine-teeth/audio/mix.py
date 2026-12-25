@@ -6,10 +6,10 @@ import sys
 import numpy as np
 from scipy import signal
 
-sys.path.insert(0, "/home/claude/jet/audio")
+sys.path[:0] = ["/home/claude/jet/audio", "/home/claude/jet/shots"]
 from dsp import *
+from timemap import END, new as T
 
-END = 63.85
 NN = ns(END)
 A = "/home/claude/jet/audio/"
 V = "/home/claude/jet/voice/"
@@ -69,9 +69,9 @@ def limiter(x, ceil_db=-1.3, look=0.004, rel=0.09):
 def main(voice=True, tag=""):
     n, b = load(V + "vo_n.wav"), load(V + "vo_b.wav")
     # the second half of the boss's radio line is heard through the walkie-talkie
-    c = curve(NN, [(0, 0), (45.02, 0), (45.05, 1), (99, 1)])
+    c = curve(NN, [(0, 0), (T(45.05) - 0.03, 0), (T(45.05), 1), (999, 1)])
     w = np.tanh(bp(b[0], 420, 3300, 2) * 5.0) * 0.30
-    w = w * (0.9 + 0.1 * np.sign(np.sin(TAU * 55 * np.arange(NN) / SR))) + bp(rng(3).standard_normal(NN), 900, 3500, 1) * 0.004 * curve(NN, [(45.0, 0), (45.05, 1), (46.15, 1), (46.25, 0)])
+    w = w * (0.9 + 0.1 * np.sign(np.sin(TAU * 55 * np.arange(NN) / SR))) + bp(rng(3).standard_normal(NN), 900, 3500, 1) * 0.004 * curve(NN, [(T(45.05) - 0.05, 0), (T(45.05), 1), (T(46.25) - 0.10, 1), (T(46.25), 0)])
     # the boss inside the tower gets a little room
     b = b * (1 - c) + np.stack([w, w]) * c
     ir = make_ir(0.28, 21, pre=0.004)
@@ -81,7 +81,7 @@ def main(voice=True, tag=""):
     m, s = load(A + "music.wav"), load(A + "sfx.wav", 2.0)
     ev = follow(v, 0.010, 0.16)
     k = np.clip((ev + 34) / 16, 0, 1)                       # 0 in the gaps, 1 while someone is talking
-    m = m * dbg(-30.5 - integrated(m)) * dbg(-3.0 * k)[None, :] * dbg(curve(NN, [(0, 1.0), (1, 0), (52.4, 0), (53.2, 1.5), (57.0, 1.5), (57.4, 2.0), (62.6, 2.5), (62.8, 4), (99, 4)]))[None, :]
+    m = m * dbg(-30.5 - integrated(m)) * dbg(-3.0 * k)[None, :] * dbg(curve(NN, [(T(a), g) for a, g in ((0, 1.0), (1, 0), (52.4, 0), (53.2, 1.5), (57.0, 1.5), (57.4, 2.0), (62.6, 2.5), (62.8, 4), (99, 4))]))[None, :]
     # make a small dip in music and effects where speech needs to be understood
     def carve(x, d):
         y = peq(x[0], 2600, -d, 0.7), peq(x[1], 2600, -d, 0.7)
