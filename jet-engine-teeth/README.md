@@ -34,7 +34,8 @@ No AI-generated pictures or video.
   1. `voice/venv/bin/python voice/take.py <file> <settings.json>` finds every word, trims long pauses, gives the voice its sound (`voice/tone.py`), writes
      `voice/lines.json` and the voice tracks, and builds `voice/timemap.json`. Karan's ElevenLabs take (Alex, Eleven v4) and its settings: `voice/karan/alex_v4_take1.*`.
   2. `audio/score.py`, `audio/fx.py` and `audio/mix.py` rebuild the soundtrack; pictures, captions, music and effects all follow the time map (`shots/timemap.py`).
-  3. Render all frames into a new folder (`OUT=frames_k1 bash shots/w.sh 4`, about 35 minutes), then `shots/finish.py`. Check the sound with `audio/listen.py audio/master.wav`.
+  3. Render all frames into a new folder (`OUT=frames_k1 bash shots/w.sh 4`, about 35 minutes), then `shots/finish.py frames_k1 out/video.mp4 0 2045 18`
+     (about 100 MB; without the last three numbers it is sharper but about 180 MB). Check the sound with `audio/listen.py audio/master.wav`.
   Shots and sounds stay written in the seconds of the first narration (`voice/lines_v7.json`). Delete `voice/timemap.json` and copy `lines_v7.json` over `lines.json` to go back.
 * One shot: edit it in `shots/act.py`, delete its frames, run `shots/worker.py` again, then `shots/finish.py`.
 * Paths are written as `/home/claude/jet/`; unpack there or change the prefix.
