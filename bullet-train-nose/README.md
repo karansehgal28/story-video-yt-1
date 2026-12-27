@@ -39,3 +39,7 @@ Folders that are not in git (`plates/`, `layers/`, `frames/`, `tex/`, `pv/`) are
 - Distance mist: outlines against the open sky use the depth of the nearest neighbour, all other outlines their own depth.
 - Trains need only a few renders per picture: colour + depth moved in 3D can't be told from a real render 2 to 8 frames away.
 - Place characters by the pixel where they should stand (`gp`, `stand`), farther away when the camera moves in, so they stay in the picture.
+- The two ends of the sky panorama must match (`set_valley.sky` blends them), or every view away from the tunnel has a hard edge in its clouds.
+- Between two cars the moved pixels leave a slit nobody rendered; `film3.gangway` shuts it with dark instead of showing the trees behind.
+- The boss frowns by default: give him `browA=0.0` whenever he is happy. A hand behind the ear is `hr=(1.55, 0.40), rr=-118`.
+- The first pull on the wrench already starts in the last picture (`act3.s47`), so the replay has no jump.
