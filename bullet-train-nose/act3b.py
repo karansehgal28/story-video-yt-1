@@ -553,7 +553,7 @@ def s35(f):
     q, t = f.q, f.t; tip = moves.T("35", t)[0][1][1]
     for i, (n, dx) in enumerate((("beard", -0.75), ("laugher", 0.75))):
         P = np.array([dx, tip - 6.2, 3.55]); f.card(n, P, size=0.36, foot=None, zf=2.5, ht=6 * math.sin(t * 14 + i), lift=0.0, contact=False, hl=(-1.4, -0.7 + 0.2 * math.sin(t * 15 + i)) if n == "beard" else None, sl="open", rl=-110, **(dict(eyes="happy", mouth="grin") if n == "beard" else {})) if False else None
-    ride3(f, t); f.shake = 0.15 + 0.7 * ss(f.u, 0.4, 1.0); FX.streaks(f, (0, tip + 2, 2.0), (0, 30, 0), 30, 4, f.s.t0, 0.3, w=0.03, L=0.05, sp=4, box=3.0, a=0.5); f.focus = 20; f.dofk = 0.3; f.trs = 0.008
+    f.lin += [white(f, 0.85, gain=1.3)]; ride3(f, t); f.shake = 0.15 + 0.7 * ss(f.u, 0.4, 1.0); FX.streaks(f, (0, tip + 2, 2.0), (0, 30, 0), 30, 4, f.s.t0, 0.3, w=0.03, L=0.05, sp=4, box=3.0, a=0.5); f.focus = 20; f.dofk = 0.3; f.trs = 0.008
 
 
 def ride3(f, t):
