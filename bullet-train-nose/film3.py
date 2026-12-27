@@ -214,6 +214,15 @@ def train_pic(id, n):
     return _tk[id][n]
 
 
+def gangway(C, z):
+    """Between two cars the moved pixels leave a slit nobody rendered: shut it with the dark of the gangway instead of showing the trees behind the train."""
+    h, w = z.shape; k, n = int(0.045 * w) | 1, int(0.17 * w) | 1; m = np.pad((C[..., 3] > 0.5).astype(np.uint8), ((0, 0), (n, n)), mode="edge")
+    b = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((k, k), np.uint8)); hole = ((cv2.morphologyEx(b, cv2.MORPH_CLOSE, np.ones((1, n), np.uint8)) > 0) & (m == 0))[:, n:-n]
+    if hole.sum() < 12: return C, z
+    e = cv2.GaussianBlur(hole.astype(f32), (0, 0), 0.8); e = np.maximum(e, hole)[..., None]; q = np.concatenate([np.full((h, w, 3), 0.012, f32), np.ones((h, w, 1), f32)], -1)
+    zn = cv2.erode(z, np.ones((5, n), np.uint8)); return (C * (1 - e) + q * e).astype(f32), np.where(hole & (zn < 1e5), zn + 0.5, z).astype(f32)
+
+
 def train_now(f):
     """The train at this moment (colour + alpha, depth, camera): rendered pictures from just before and after, their pixels moved in 3D to where it is now."""
     id = f.s.id; d = f"{LAY}/{id}"
@@ -224,7 +233,7 @@ def train_now(f):
     if a >= b or a > x: _, c, C, z, _ = train_pic(id, a); return C, z, c
     if (id, a, b) not in _tp: A, B = train_pic(id, a), train_pic(id, b); _tp.clear(); _tp[id, a, b] = Keys([A, B], alpha=True, close=4)
     K = _tp[id, a, b]; q = K.k[0]["cam"]; u = (x / FPS - f.s.t0) / (f.s.t1 - f.s.t0); c = f.s.key_cam(u, int(round(q.W / plan.OV / 2)) * 2, int(round(q.H / plan.OV / 2)) * 2); assert (c.W, c.H) == (q.W, q.H)
-    C, z = K.frame(x / FPS, c, off=tip(id, x / FPS)); return C, np.where(C[..., 3] > 0.4, z, 1e6).astype(f32), c
+    C, z = K.frame(x / FPS, c, off=tip(id, x / FPS)); C, z = gangway(C, np.where(C[..., 3] > 0.4, z, 1e6).astype(f32)); return C, z, c
 
 
 def train_layer(f, v_rel=None):
