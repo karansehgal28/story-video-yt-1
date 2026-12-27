@@ -91,7 +91,8 @@ L = st.L.astype(np.float32)
 warm, cool = c3((1.00, 0.93, 0.80)), c3((0.60, 0.76, 0.94))
 # outlines against the open sky take the depth of the nearest neighbour, all others their own depth
 k3 = np.ones((3, 3), np.uint8)
-zh = np.where(cv2.dilate((zc > 5.9e4).astype(np.uint8), k3) > 0, cv2.erode(zc, k3), zc); sky = zh > 5.9e4
+zo = zc if name == "wide" else cv2.morphologyEx(zc, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))        # thin gaps between stones count as near
+zh = np.where(cv2.dilate((zo > 5.9e4).astype(np.uint8), k3) > 0, cv2.erode(zo, k3), zo); sky = zh > 5.9e4
 T, A = np.ones((H, W, 1), np.float32), np.zeros((H, W, 3), np.float32)      # what is left of the view, and the light of the mist
 
 
