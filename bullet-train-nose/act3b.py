@@ -253,7 +253,20 @@ def s19(f):
     window(f, "19", [(470, 905), (616, 925), (618, 1095), (470, 1115)], [((512, 975 - j, 52), 3, 1.0, {}), ((590, 985 + j, 50), 1, 1.0, dict(rot=10)), ((548, 1068, 54), 2, 1.0, dict(hands=[(1, (0.9, 0.5))])), ((480, 1070, 46), 0, 0.6, {})])
     window(f, "19", [(668, 928), (790, 940), (792, 1072), (668, 1090)], [((700, 985, 42), 5, 1.0, {}), ((764, 990 + j, 40), 4, 1.0, {}), ((733, 1055, 42), 0, 1.0, dict(rot=-8))])
     c, P, z_ = stand(f, "laugher", 905, 1690, 128, ht=-6 + 4 * math.sin(t * 13), lift=0.03 * abs(math.sin(t * 10)))
-    f.focus = 5.5; f.dofk = 0.4
+    f.focus = 5.5; f.dofk = 0.4; f.lin += [white(f, gain=1.6), fill(0.9)]
+
+
+def fill(a=0.8, k=0.20):
+    """Fill light: lifts what lies in the deep shade of the platform roof and leaves the bright parts alone."""
+    return lambda L, z: L * (1 + a * np.exp(-L.max(-1, keepdims=True) / k))
+
+
+def white(f, a=0.75, gain=1.35):
+    """White paint in the shade of the platform goes yellow from the yellow strip next to it: bring it back to a clean, light grey-white."""
+    def fn(L, z):
+        P = f.P; m = ((np.abs(P[..., 0]) < 1.80) & (P[..., 2] > 0.10) & (P[..., 2] < 3.95) & (z < 400)).astype(f32); r, g, b = L[..., 0], L[..., 1], L[..., 2]; q = np.maximum(r, 1e-4)
+        w = m * np.clip((q - b) / q * 2.2, 0, 1) * np.clip((g / q - 0.66) / 0.14, 0, 1) * np.clip((0.9 - q) / 0.4, 0, 1); w = cv2.GaussianBlur(w, (0, 0), 1.0)[..., None]; y = (0.45 * r + 0.55 * g)[..., None] * np.array((1.02, 1.0, 0.93), f32) * gain; return L * (1 - a * w) + y * a * w
+    return fn
 
 
 def _inside(W=240, H=680):
@@ -293,13 +306,14 @@ def tower(a, t, sway=0.0, fly=0.0):
 def s20(f):
     q, t = f.q, f.t; cl = ss(q, 0.12, 0.40); door(f, [(432, 716), (634, 742), (640, 1268), (434, 1322)], 1 - cl if cl < 1 else 0.0); hit = pulse(q, 0.42, 0.06)
     P = spot("20", 700, 1605); z_ = sz("20", P, 108); w_ = 0.4 * math.sin(t * 5) + 1.2 * hit; f.draw(lambda a: C.grandma(a, t, m="smile" if q < 0.42 else "o", v=0.5, look=-0.6, shock=ss(q, 0.42, 0.55), hands={-1: (-1.35, 1.55 if q < 0.42 else 2.2)}), 4.05, P, size=z_, zf=0.6)
-    P2 = spot("20", 945, 1630); f.draw(lambda a: tower(a, t, 0.35 * math.sin(t * 4.2) + 0.9 * hit), 0.65, P2, size=sz("20", P2, 92), zf=0.6); f.focus = 4.2; f.dofk = 0.5
+    P2 = spot("20", 945, 1630); f.draw(lambda a: tower(a, t, 0.35 * math.sin(t * 4.2) + 0.9 * hit), 0.65, P2, size=sz("20", P2, 92), zf=0.6); f.focus = 4.2; f.dofk = 0.5; f.lin += [white(f, gain=1.6), fill(1.3)]
     if hit > 0.1: x, y, _ = px(f, spot("20", 440, 1000)); f.front.append(rays(f, x, y, 40, 120, 9, "#ffffff", hit, 8, spin=2.4))
 
 
 @act("21")
 def s21(f):
     q, t = f.q, f.t; go = f.s.t0 + 0.10; b = ss(q, 0.10, 0.30) * (1 - 0.6 * ss(q, 0.85, 1.04)); P = spot("21", 520, 1640); z_ = sz("21", P, 118); f.wind = None
+    f.lin += [white(f, gain=1.4), fill(0.8)]
     f.draw(lambda a: C.grandma(a, t, m="o", v=0.7, look=-0.5, shock=1.0, blow=1.6 * b + 0.25 * b * math.sin(t * 40), hands={-1: (-1.25, 0.9), 1: (1.35, 1.0)}), 4.05, P, size=z_, zf=0.6)
     P2 = spot("21", 845, 1660); f.draw(lambda a: tower(a, t, 0.4 * math.sin(t * 30) * b, max(0, q - 0.22) * 0.9), 0.65, P2, size=sz("21", P2, 100), zf=2.0); FX.leaves(f, P + np.array([-1.4, 1.0, 0.8]), (1.5, 7.0, 0.8), go, 60, 5, sp=1.6, up=1.2, size=0.07, box=1.0, drag=0.8); FX.streaks(f, P + np.array([-1.2, -1.0, 1.0]), (0, 26, 0.5), 46, 8, go, 0.25, w=0.018, L=0.05, a=0.75, sp=1.2, box=1.6); f.shake = 0.55 * b; f.trs = 0.03; f.focus = 4.5; f.dofk = 0.4
 
@@ -450,7 +464,7 @@ def s29(f):
 def s30(f):
     q, t = f.q, f.t; b = t * 2 * math.pi * 2.1; hop = abs(math.sin(b)); s = math.sin(b)
     stand(f, "boss", 600, 1740, 156, dz=0.02, lift=0.0, zf=4.0, eyes="happy", mouth="grin", browA=0.0, lean=11 * s, ht=-9 * s, hl=(-1.45, -0.25 - 0.9 * max(0, s)), hr=(1.45, -0.25 - 0.9 * max(0, -s)), sl="fist", sr="fist", rl=-100, rr=-80, front="lr", sq=0.08 * (1 - hop), hat=1 + 0.22 * hop, mo=1.0 * hop, legfn=C.bent({-1: ((-0.72 - 0.25 * max(0, s), 3.35 - 0.35 * max(0, s)), (-0.62 - 0.35 * max(0, s), 4.22 - 0.75 * max(0, s))), 1: ((0.72 + 0.25 * max(0, -s), 3.35 - 0.35 * max(0, -s)), (0.62 + 0.35 * max(0, -s), 4.22 - 0.75 * max(0, -s)))}, turn=(10 * max(0, s), -10 * max(0, -s))))
-    confetti(f, spot("30", 600, 1740) + [0, 0, 1.2], f.s.t0 + 0.05, 70, 4.0, up=3.8, size=0.05); f.focus = 4.0; f.dofk = 0.7; f.trs = 0.010
+    confetti(f, spot("30", 600, 1740) + [0, 0, 1.2], f.s.t0 + 0.05, 70, 4.0, up=3.8, size=0.05); f.focus = 4.0; f.dofk = 0.7; f.trs = 0.010; f.lin += [white(f, gain=1.3), fill(1.0, 0.30)]
 
 
 @act("31")
@@ -595,6 +609,7 @@ def bird_muffs(a, t):
 @act("40")
 def s40(f):
     q, t = f.q, f.t; tip = moves.T("40", t)[0][1][1]; hit = f.s.t0 + 0.17; k = t - hit
+    f.lin += [white(f, gain=1.3), fill(0.8, 0.30)]
     FX.ring(f, (0, -0.4, 3.4), (0, -1, 0), 2.6, 9.0, hit, 0.75, n=54, size=(0.5, 1.7), alpha=0.85, fwd=2.6, half=False); FX.leaves(f, (0, -0.6, 3.6), (0, -9.0, 1.0), hit, 110, 8, sp=5.5, up=2.0, size=0.12, box=2.6); FX.streaks(f, (0, -4, 2.4), (0, 46, 0), 34, 5, f.s.t0 - 0.2, 0.25, w=0.03, L=0.05, sp=2, box=2.8, a=0.7)
     if k > 0: light(f, lambda: X.flash(f.cam, (0, -0.5, 3.2), 5.0, (1.0, 0.85, 0.55), 0.8 * math.exp(-14 * k))); x, y, _ = px(f, (0, -0.4, 3.2)); FX.quakes(f, (x, y), 2, amp=14, t0=hit, speed=2600)
     if -0.2 < k: f.front.append(rays(f, 560, 980, 420, 520 + 500 * ss(k, 0, 0.12), 22, "#ffffff", 0.9 * (1 - ss(k, 0.05, 0.22)) * (k > 0), 13, seed=5))
