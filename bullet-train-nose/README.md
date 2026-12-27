@@ -15,5 +15,6 @@ copy this folder to `/home/claude/jet/train`. All pictures are made by code; `te
 
 `prev.sh` renders small previews side by side, `full.sh` the full-size plates.
 
-Angles for `box`, `cyl`, `quad` and `Bag.put` are in degrees. Mist edges use the nearest depth of the neighbouring pixels,
-otherwise far ridges get a dark outline against the sky.
+Angles for `box`, `cyl`, `quad` and `Bag.put` are in degrees. Mist: outlines against the open sky use the depth of the nearest
+neighbour, all other outlines their own depth, softened by a pixel. Without that, treetops get a dark, jagged outline. In the close
+views thin gaps between the tunnel stones count as near, or the mist draws white lines there.
