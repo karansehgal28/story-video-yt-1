@@ -261,6 +261,14 @@ def fill(a=0.8, k=0.20):
     return lambda L, z: L * (1 + a * np.exp(-L.max(-1, keepdims=True) / k))
 
 
+def vivid(f, sat=1.6, dark=0.82):
+    """Along a train the sky mirrors in the paint and washes it out: give the moving train its colours back."""
+    def fn(L, z):
+        if getattr(f, "tr", None) is None: return L
+        y = L.mean(-1, keepdims=True); return L + (np.maximum(0, y + (L - y) * sat) * dark - L) * f.tr[..., None]
+    return fn
+
+
 def white(f, a=0.75, gain=1.35):
     """White paint in the shade of the platform goes yellow from the yellow strip next to it: bring it back to a clean, light grey-white."""
     def fn(L, z):
@@ -298,7 +306,7 @@ CASES = (((0.0, 0.0), 2.3, 1.25, "#c8372f", "#7a1712"), ((0.12, 1.30), 2.0, 1.05
 def tower(a, t, sway=0.0, fly=0.0):
     """Six suitcases on top of each other; local foot line at y = 0.65."""
     for i, ((x, y), w, h, c, d) in enumerate(CASES):
-        k = i / 5.0; r = np.random.default_rng(i); u = max(0.0, fly - 0.03 * (5 - i)); vx, vy = r.uniform(-3.2, 3.6), r.uniform(5.0, 9.5)
+        k = i / 5.0; r = np.random.default_rng(i); u = max(0.0, fly - 0.03 * (5 - i)); vx, vy = r.uniform(0.1, 2.6), r.uniform(5.0, 9.5)        # away from her face
         with a.at(x + sway * k ** 1.5 * 0.9 + vx * u, -y - vy * u + 9.0 * u * u, 7 * sway * k + r.uniform(-500, 500) * u): C.suitcase(a, w, h, c, d)
 
 
@@ -313,7 +321,7 @@ def s20(f):
 @act("21")
 def s21(f):
     q, t = f.q, f.t; go = f.s.t0 + 0.10; b = ss(q, 0.10, 0.30) * (1 - 0.6 * ss(q, 0.85, 1.04)); P = spot("21", 520, 1640); z_ = sz("21", P, 118); f.wind = None
-    f.lin += [white(f, gain=1.4), fill(0.8)]
+    f.lin += [vivid(f), fill(0.8)]
     f.draw(lambda a: C.grandma(a, t, m="o", v=0.7, look=-0.5, shock=1.0, blow=1.6 * b + 0.25 * b * math.sin(t * 40), hands={-1: (-1.25, 0.9), 1: (1.35, 1.0)}), 4.05, P, size=z_, zf=0.6)
     P2 = spot("21", 845, 1660); f.draw(lambda a: tower(a, t, 0.4 * math.sin(t * 30) * b, max(0, q - 0.22) * 0.9), 0.65, P2, size=sz("21", P2, 100), zf=2.0); FX.leaves(f, P + np.array([-1.4, 1.0, 0.8]), (1.5, 7.0, 0.8), go, 60, 5, sp=1.6, up=1.2, size=0.07, box=1.0, drag=0.8); FX.streaks(f, P + np.array([-1.2, -1.0, 1.0]), (0, 26, 0.5), 46, 8, go, 0.25, w=0.018, L=0.05, a=0.75, sp=1.2, box=1.6); f.shake = 0.55 * b; f.trs = 0.03; f.focus = 4.5; f.dofk = 0.4
 
