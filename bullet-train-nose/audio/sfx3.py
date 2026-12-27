@@ -192,6 +192,8 @@ def build():
     scream = lambda d, b_, f: hmm(r_(), b_, [(0, "a"), (d * 0.5, "A"), (d, "a")], f, d, 1.04, 0.2)
     a("boss screams", scream(0.75, 330, [(0, 0.9), (0.12, 1.55), (0.75, 1.35)]), t + 0.12, -19.5, 0, 0.3); a("boss screams", scream(1.05, 350, [(0, 1.45), (0.4, 1.25), (1.05, 0.70)]), c["46"], -18, -0.3, 0.45); a("flying", slide(r_(), 1500, 420, 1.0, 1.3), c["46"] + 0.05, -23, -0.2, 0.3); a("flying", G.whoosh(1.0, r_(), 0.35, 300, 2600, 0.8, 0.4), c["46"] - 0.05, -20, -0.2)
     t = c["47"] + 0.26; a("through the wall", hit(r_(), 72, 0.6, 1.3, 1.5), t, -14, 0.1, 0.25); a("planks", G.timber_tear(r_(), 0.45), t, -19, 0.1, 0.25); a("planks land", G.rattle(0.42, r_(), 26, None, heavy=True), t + 0.10, -24, 0.2, 0.3); a("hat spins down", metal(r_(), 1250, 0.22, 0.04), t + 0.26, -27, 0.3)
+    # added last, so that every sound before stays the same: the newspaper slides past him, the goggles come down
+    t = c["34"]; a("paper slides past", paper_(r_(), 0.55), t + 0.42, -25, 0.35, 0.2); a("paper slides past", paper_(r_(), 0.50), t + 0.82, -26, -0.4, 0.2); a("goggles", G.clink(r_(), 1500, 0.08), t + 1.13, -25, 0.0, 0.15); a("shine", ding(r_(), 3136, 0.8), t + 1.28, -25, 0.1, 0.5)
     ir = make_ir(0.55, 9, pre=0.008, hf=1.3); x = b.x + 0.8 * convolve_st(b.w, ir)[:, :N]
     n_ = ns(END); tail = x[:, n_:n_ + ns(0.5)].copy(); x[:, :tail.shape[1]] += tail * np.linspace(1, 0, tail.shape[1]) ** 1.5 * 0.7                       # the echo of the crash runs on under the first words: no seam when it loops
     return x, b.log

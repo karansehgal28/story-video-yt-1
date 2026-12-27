@@ -112,6 +112,7 @@ def s09(f):
 @act("10")
 def s10(f):
     t, q = f.t, f.q; w = t * 3.1; P = dp("10", lerp(760, 470, q / f.d), lerp(560, 470, q / f.d) + 26 * math.sin(t * 4), 9.0)
+    ride(f, 2.6, size=0.80, wind=0.7, d=1, mouth="yell", open=0.6 + 0.2 * math.sin(t * 13), lid=0.1, lid2=0.1, hl=(-1.35, -0.55 + 0.12 * math.sin(t * 17)), hr=(1.35, -0.55 - 0.12 * math.sin(t * 17)), sl="open", sr="open", rl=-105, rr=-75, front="lr")
     f.draw(lambda a: birdfly(a, t), 1.0, P, size=0.62, zf=5.0, noshadow=True, tilt=8 * math.sin(t * 4)); f.dofk = 0.0; f.trs = 0.012; f.mb = 0.12
 
 
@@ -255,6 +256,17 @@ def s19(f):
     f.focus = 5.5; f.dofk = 0.4
 
 
+def _inside(W=240, H=680):
+    """What you see through the open door: lamp, wall with a window on the far side, blue seat, hand rail, floor (linear light)."""
+    T = np.zeros((H, W, 3), f32); T[:] = (0.60, 0.46, 0.30); T *= (0.75 + 0.55 * np.exp(-((np.linspace(0, 1, H) - 0.10) / 0.30) ** 2))[:, None, None].astype(f32)
+    cv2.rectangle(T, (0, int(0.86 * H)), (W, H), (0.10, 0.12, 0.20), -1); cv2.rectangle(T, (0, 0), (W, int(0.035 * H)), (3.2, 2.7, 2.0), -1)
+    R_ = lambda x0, y0, x1, y1, r, c: (cv2.rectangle(T, (x0 + r, y0), (x1 - r, y1), c, -1), cv2.rectangle(T, (x0, y0 + r), (x1, y1 - r), c, -1), [cv2.circle(T, q, r, c, -1) for q in ((x0 + r, y0 + r), (x1 - r, y0 + r), (x0 + r, y1 - r), (x1 - r, y1 - r))])
+    R_(70, 120, 196, 268, 26, (0.55, 0.53, 0.47)); R_(80, 130, 186, 258, 20, (0.55, 0.95, 1.05)); R_(80, 205, 186, 258, 18, (0.25, 0.62, 0.16))                        # window with the valley behind it
+    R_(128, 318, 262, 560, 24, (0.03, 0.10, 0.42)); R_(138, 328, 262, 470, 20, (0.05, 0.20, 0.72)); R_(120, 486, 262, 560, 22, (0.05, 0.22, 0.78)); R_(136, 296, 262, 350, 18, (0.75, 0.74, 0.70)); cv2.rectangle(T, (140, 560), (W, int(0.88 * H)), (0.05, 0.05, 0.06), -1)
+    cv2.line(T, (34, 60), (34, int(0.86 * H)), (0.95, 0.90, 0.80), 9); cv2.line(T, (37, 60), (37, int(0.86 * H)), (0.35, 0.33, 0.30), 3)
+    return cv2.GaussianBlur(T, (0, 0), 1.6)
+
+
 def door(f, quad_, k):
     """Sliding door: 1 open, 0 closed. The closed door is the photographed one, moved sideways."""
     Q = np.array([spot("20", *q) for q in quad_])
@@ -263,7 +275,7 @@ def door(f, quad_, k):
         if k <= 0.002: return L, z
         x, y, _ = f.cam.project(Q); q = np.stack([x, y], 1).astype(f32); u = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], f32); Hm = cv2.getPerspectiveTransform(q, u); Hi = cv2.getPerspectiveTransform(u, q); h, w = z.shape; yy, xx = np.mgrid[0:h, 0:w].astype(f32); d = Hm[2, 0] * xx + Hm[2, 1] * yy + Hm[2, 2]; U, V = ((Hm[0, 0] * xx + Hm[0, 1] * yy + Hm[0, 2]) / d).astype(f32), ((Hm[1, 0] * xx + Hm[1, 1] * yy + Hm[1, 2]) / d).astype(f32)
         m = np.clip(np.minimum(np.minimum(U, 1 - U) * 60, np.minimum(V, 1 - V) * 120), 0, 1); U2 = U + k; d2 = Hi[2, 0] * U2 + Hi[2, 1] * V + Hi[2, 2]; sx, sy = ((Hi[0, 0] * U2 + Hi[0, 1] * V + Hi[0, 2]) / d2).astype(f32), ((Hi[1, 0] * U2 + Hi[1, 1] * V + Hi[1, 2]) / d2).astype(f32); leaf = cv2.remap(np.ascontiguousarray(L, f32), sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        ins = np.array([0.62, 0.40, 0.20], f32) * (0.35 + 0.9 * np.exp(-((V - 0.18) / 0.35) ** 2))[..., None] * (0.55 + 0.45 * U)[..., None]; on_ = (U2 < 1.0); edge = np.exp(-((U2 - 1.0) / 0.03) ** 2)[..., None]; o = np.where(on_[..., None], leaf, ins * (1 - 0.7 * np.exp(-np.maximum(0, U2 - 1) / 0.10))[..., None]) * (1 - 0.6 * edge); return L * (1 - m[..., None]) + o * m[..., None], z
+        T = _bp.setdefault("inside", _inside()); ins = cv2.remap(T, np.clip(U, 0, 1) * (T.shape[1] - 1), np.clip(V, 0, 1) * (T.shape[0] - 1), cv2.INTER_LINEAR) * (0.36 + 0.26 * U * np.exp(-((V - 0.25) / 0.45) ** 2))[..., None]; on_ = (U2 < 1.0); edge = np.exp(-((U2 - 1.0) / 0.03) ** 2)[..., None]; o = np.where(on_[..., None], leaf, ins * (1 - 0.7 * np.exp(-np.maximum(0, U2 - 1) / 0.10))[..., None]) * (1 - 0.6 * edge); return L * (1 - m[..., None]) + o * m[..., None], z
     f.under.append(fn)
 
 
@@ -480,8 +492,14 @@ def s33(f):
 
 @act("34")
 def s34(f):
-    q, t = f.q, f.t; FX.ribbons(f, (90, 66, 114, 24, 156, 196, 228, 270), amt=1.0, s0=-9, s1=30, gap=0.26, speed=22, wid=0.055)
-    ride(f, 3.0, size=0.46, side=True, lid=0.5, lid2=0.45, look=0.3, hl=(-1.05, -0.05), hr=(1.05, -0.05), sl="open", sr="open", rl=-130, rr=-50, mouth="smile", lean=-14, ht=-6) ; bird(f, on(f, 1.1), 0.20, zf=1.0); f.wind = ((-RUSH * 0.35, 0, 0), 0.010, 120.0); f.trs = 0.0
+    """The air slides past him, and so does the newspaper that laughed at him. Then the goggles come down."""
+    q, t = f.q, f.t; FX.ribbons(f, (90, 66, 114, 24, 156, 196, 228, 270), amt=1.0, s0=-9, s1=30, gap=0.26, speed=22, wid=0.055); g = ss(q, 1.12, 1.24); u = (q - 0.16) / 1.10; tip = moves.T("34", t)[0][1][0]
+    ride(f, 3.0, size=0.60, side=True, lid=0.45, lid2=0.40, look=lerp(0.9, -0.9, ss(u, 0.25, 0.80)), looky=-0.5 * pulse(u, 0.52, 0.18), hl=(-1.05, -0.05), hr=(1.05, -0.05), sl="open", sr="open", rl=-130, rr=-50, mouth="grin" if q > 1.10 else "smile", lean=-14 - 4 * g, ht=-6 + 5 * math.sin(t * 5), gog=0.5 + 0.5 * g if g > 0 else 0.0)
+    bird(f, on(f, 1.1), 0.24, zf=1.0); f.wind = ((-RUSH * 0.35, 0, 0), 0.010, 120.0); f.trs = 0.0
+    if 0 < u < 1:
+        way = lambda v: (lambda s: np.array([tip - s, -0.35, on(f, max(s, 0.05))[2] + 0.75 + 2.75 * math.exp(-((s - 3.1) / 2.7) ** 2)]))(-3.6 + 12.6 * v); P, D = way(u), way(u + 0.02) - way(u - 0.02)
+        f.draw(lambda a: paper_news(a, 1.9, 2.3), 0.0, P, size=0.62, zf=2.2, noshadow=True, tilt=math.degrees(math.atan2(D[2], -D[0])) * 0.9 + 9 * math.sin(t * 19))
+    if g > 0: glint(f, on(f, 3.0) + np.array([-0.30, -0.6, 2.86 * 0.60 + 0.02]), 0.80, pulse(q, 1.31, 0.11), 200 * q)
 
 
 @act("35")

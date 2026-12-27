@@ -126,6 +126,23 @@ def beams(L, z, cam):
 
 
 # ------------------------------------------------------------------ plates
+NOWIRE = {"10"}                                                             # seen from so far that the overhead wires break up into dots: painted out
+
+
+def unwire(C, z, cam):
+    """Paints the overhead wires out of a picture (colour and depth from the nearest pixel beside them)."""
+    m = np.zeros(z.shape, np.uint8); Y = [8, -19, -64, -100, -136, -172, -208]; L = [[(0, y, 5.15) for y in np.linspace(60, -330, 200)]]
+    for a, b in zip(Y, Y[1:]):
+        P = [(0, a + (b - a) * u, 5.95 - 0.55 * 4 * u * (1 - u)) for u in np.linspace(0, 1, 13)]; L.append(P); L += [[q, (0, q[1], 5.15)] for q in P[1:-1:2]]
+    for y in Y[1:]: L += [[(3.6, y, 6.27), (0.15, y, 5.95)], [(3.6, y, 5.18), (0.15, y, 5.95)], [(3.6, y, 5.12), (0.9, y, 5.32)], [(0.25, y, 5.95), (0.05, y, 5.18)]]
+    for P in L:
+        u, v, d = cam.project(np.array(P, float)); q = np.stack([u, v], 1)
+        for i in range(len(q) - 1):
+            if min(d[i], d[i + 1]) > 0.5 and np.abs(q[i:i + 2]).max() < 1e4: cv2.line(m, tuple(int(round(x * 8)) for x in q[i]), tuple(int(round(x * 8)) for x in q[i + 1]), 255, 4, cv2.LINE_8, 3)
+    _, lab = cv2.distanceTransformWithLabels(m, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); at = np.zeros(lab.max() + 1, np.int64); k = np.flatnonzero(m.ravel() == 0); at[lab.ravel()[k]] = k; src = at[lab.ravel()]
+    return C.reshape(-1, 3)[src].reshape(C.shape), z.ravel()[src].reshape(z.shape)
+
+
 _keys = {}
 
 
@@ -137,7 +154,7 @@ def keys(id):
             for i in range(len(s.keys)):
                 j = json.load(open(f"{d}/{i:02d}.json")); c = Cam(**j["cam"]); b = f"{d}/{i:02d}.npz"
                 if not os.path.exists(b):
-                    e = look.load(f"{d}/{i:02d}.exr"); C = air(e["rgb"], e["z"], c, s) if s.set == "valley" else beams(e["rgb"], e["z"], c) if s.set == "shop" else e["rgb"]; tmp = b + ".%d.tmp.npz" % os.getpid(); np.savez(tmp, C=np.minimum(C, 6e4).astype(np.float16), z=e["z"].astype(f32)); os.replace(tmp, b)
+                    e = look.load(f"{d}/{i:02d}.exr"); C = air(e["rgb"], e["z"], c, s) if s.set == "valley" else beams(e["rgb"], e["z"], c) if s.set == "shop" else e["rgb"]; Z = e["z"]; C, Z = unwire(C, Z, c) if id in NOWIRE else (C, Z); tmp = b + ".%d.tmp.npz" % os.getpid(); np.savez(tmp, C=np.minimum(C, 6e4).astype(np.float16), z=Z.astype(f32)); os.replace(tmp, b)
                 q = np.load(b); it.append((j["u"], c, q["C"].astype(f32), q["z"]))
         else:
             q = [f"{T3}pv/p{id}.exr"]; e = look.load(q[0]); h, w = e["z"].shape; c = s.key_cam(0.5, int(round(w / plan.OV / 2)) * 2, int(round(h / plan.OV / 2)) * 2); C = air(e["rgb"], e["z"], c, s) if s.set == "valley" else beams(e["rgb"], e["z"], c) if s.set == "shop" else e["rgb"]; it.append((0.5, c, C, e["z"]))
