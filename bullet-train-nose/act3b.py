@@ -346,7 +346,18 @@ def s22b(f):
     for i, (n, x, y, r, h) in enumerate((("beard", 165, 1640, 112, (0.02, 0.18)), ("bun", 450, 1690, 114, (0.0, 0.20)), ("laugher", 760, 1740, 122, (0.0, 0.16)))):
         P = spot("22b", x, y); g = back(q, 0.05 + 0.12 * i, 0.30 + 0.12 * i); nz = 12 * math.sin(t * 11 + i)
         f.card(n, P, size=sz("22b", P, r), lift=0.04 * abs(math.sin(t * 9 + 1.3 * i)), ht=4 * math.sin(t * 11 + i), over=lambda a, p, h=h, g=g, nz=nz: _cone(a, p, h, g, nz), **({} if n == "laugher" else dict(eyes="happy", mouth="grin")))
-    f.focus = 5.0; f.dofk = 0.4
+    f.focus = 5.0; f.dofk = 0.4; f.front.append(clock_back(f))
+
+
+def clock_back(f, C0=(3.6, -107.738, 4.10), h=52, m=300):
+    """The station clock only has a dial on its other side: draw one on this side, too."""
+    at = lambda a, r: f.cam.project(np.array(C0) + r * np.array([-math.sin(math.radians(a)), 0, math.cos(math.radians(a))]))
+    def fn(D, z):
+        l = X.Lay(f.cam); _, _, d = at(0, 0); k = f.cam.fpx / float(d); P = [at(a, 0.262) for a in range(0, 360, 6)]; q = skia.Path(); q.addPoly([skia.Point(float(x), float(y)) for x, y, _ in P], True); l.c.drawPath(q, X.paint(X.rgb("#f1ead8"), 0.94))
+        def line(a, r0, r1, w): x0, y0, _ = at(a, r0); x1, y1, _ = at(a, r1); l.c.drawLine(float(x0), float(y0), float(x1), float(y1), X.paint(X.rgb("#2a2730"), 1, max(1.0, w * k)))
+        for i in range(12): line(30 * i, 0.198 if i % 3 == 0 else 0.215, 0.240, 0.022 if i % 3 == 0 else 0.011)
+        line(h, -0.02, 0.125, 0.024); line(m, -0.03, 0.190, 0.016); x, y, _ = at(0, 0); l.c.drawCircle(float(x), float(y), 0.018 * k, X.paint(X.rgb("#c4402c"), 1)); rgb, a_ = l.arr(); return X.alpha_over(D, rgb, a_)
+    return fn
 
 
 def _cone(a, p, h, g, nz):
