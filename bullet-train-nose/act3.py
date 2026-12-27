@@ -196,7 +196,7 @@ _sp1 = X.Sparks([(a, a + 0.10, 420, lambda t: BOLT + [0, -0.05, 0.05], (-0.4, -0
 
 @act("01")
 def s01(f):
-    t = f.t; ph = [(-0.30, 0.16), (0.30, 0.62), (0.70, 0.98)]; k = 0.0                       # three pulls on the wrench
+    t = f.t; ph = [(-0.30, 0.16), (0.30, 0.62), (0.77, 0.98)]; k = 0.0                       # three pulls on the wrench
     for a, b in ph:
         if t >= a: k = ss(t, a, b) if t < b + 0.05 else 1 - ss(t, b + 0.05, b + 0.14)
     ang = lerp(-78, -30, k); j = pulse(t, 0.14, 0.05) + pulse(t, 0.60, 0.05) + pulse(t, 0.95, 0.05)
@@ -382,16 +382,16 @@ def s15(f):
 
 @act("16")
 def s16(f):
-    t, q = f.t, f.q; st = math.sin(q * 15); s = 1.55; cut = ss(q, 0.86, 1.0); x0, y0 = -0.25, 2.62
+    t, q = f.t, f.q; st = math.sin(q * 15); s = 1.55; cut = ss(q, 0.60, 0.74); x0, y0 = -0.25, 2.02
 
     def lunch(a, p):
         a.shape(rrect(x0 - 1.75, y0 + 0.62, 3.5, 0.20, 0.08), "#b9824c", 0.055, shade="#6b3f1a")
         with a.at(x0, y0 + 0.02): C.sandwich(a, cut)
-        k = min(1, q / 0.86); sx, sy = x0 + 1.72 + 0.50 * st, y0 - 0.62 + 0.62 * k
+        k = min(1, q / 0.60); sx, sy = x0 + 1.72 + 0.50 * st, y0 - 0.62 + 0.62 * k
         if cut < 0.98:
             with a.at(sx, sy, -7): a.c.scale(-1, 1); C.saw(a, 4.0)
             rig.hand(a, "fist", sx + 0.12, sy - 0.02, -90, 1, 1.0)
-    k = min(1, q / 0.86); hx, hy = x0 + 1.72 + 0.50 * st + 0.12, y0 - 0.62 + 0.62 * k - 0.02
+    k = min(1, q / 0.60); hx, hy = x0 + 1.72 + 0.50 * st + 0.12, y0 - 0.62 + 0.62 * k - 0.02
     rider(f, s, mouth="smile" if cut < 0.5 else "grin", lid=0.45 - 0.2 * cut, lid2=0.4 - 0.2 * cut, look=-0.2, looky=0.8, ht=3 + 1.5 * st, lean=2, hr=(hx, hy) if cut < 0.98 else (1.45, 1.55), sr="none" if cut < 0.98 else "open", rr=-90 + 20 * math.sin(t * 16), hl=(-1.30, 2.35), sl="open", rl=60, over=lunch, front="lr", far=False, zf=1.5)
     bird(f, on_nose(0.62), 0.17, tilt=5 * math.sin(t * 10), zf=0.6)
     if cut < 0.5: P = f.at(2.86, on_nose(s), (x0, y0 - 0.1)); spray(P, (0.0, -0.4, 1.4), f.s.t0 + math.floor(q * 4.8) / 4.8, 12, int(q * 4.8), sz=(0.012, 0.026), cols=("#e9b36a", "#64b536", "#f7736a"), sp=0.7)(f)

@@ -188,22 +188,29 @@ def chomp(f):
         path([(x - 34, y - 130 + dy), (x - 20, y - 150 + dy), (x + 8, y - 150 + dy), (x + 16, y - 20 + dy), (x + 74, y - 20 + dy), (x + 74, y + 18 + dy), (x - 18, y + 18 + dy)], True, "#2f6fc8", 8); path([(x + 2, y + 18 + dy), (x + 2, y + 62)], wd=8); path([(x + 58, y + 18 + dy), (x + 58, y + 62)], wd=8)
         c.drawCircle(x + 22, y - 72 + dy, 5, pen(5)); c.drawCircle(x + 44, y - 72 + dy, 5, pen(5)) if i == ate else None
     path([(60, 1074), (1030, 1074)], wd=8); path([(60, 1090), (1030, 1090)], wd=4)
-    # the nose is a mouth: upper and lower jaw turn about a hinge
-    hx, hy = tipx - 330, 960; op = 24 * jaw + 1.5
+    # the nose is a mouth: upper and lower jaw turn about a hinge, the rest of the train stays level behind it
+    hx, hy = tipx - 330, 960; op = 24 * jaw + 1.5; BL, WH, NV = "#2a62b8", "#dfeaf8", "#17346e"; edge = lambda x: 150 * (1 - max(0.0, (x + 420) / 750) ** 3.2) ** 0.62
     for sg in (-1, 1):
-        c.save(); c.translate(hx, hy); c.rotate(sg * op); P = [(-1000, 0), (-1000, sg * 150)] + [(330 * u - 420 * (1 - u), sg * 150 * (1 - u ** 3.2) ** 0.62) for u in np.linspace(0.04, 1, 24)]; p = skia.Path(); p.moveTo(*P[0]); [p.lineTo(*x) for x in P[1:]]; p.close(); c.drawPath(p, X.paint(X.rgb("#2a62b8" if sg < 0 else "#dfeaf8"), 1))
+        c.save(); c.translate(hx, hy); c.rotate(sg * op); P = [(-120, 0)] + [(x, sg * edge(x)) for x in np.linspace(-120, 330, 26)]; p = skia.Path(); p.moveTo(*P[0]); [p.lineTo(*x) for x in P[1:]]; p.close(); c.drawPath(p, X.paint(X.rgb(BL if sg < 0 else WH), 1))
         T = [(330 - 6, 0)]
         for i in range(9): T += [(330 - 34 * i - 20, sg * -26), (330 - 34 * (i + 1), 0)]
-        q_ = skia.Path(); q_.moveTo(*T[0]); [q_.lineTo(*x) for x in T[1:]]; q_.close(); c.drawPath(q_, X.paint(X.rgb("#ffffff"), 1)); c.drawPath(q_, pen(5, "#17346e")); c.drawPath(p, pen(9))
-        if sg < 0:
-            c.drawPath(_arc([(-1000, -96), (-250, -104), (-60, -96), (110, -72)]), pen(10, "#ff9a4a"))
-            ex, ey = 40, -96; c.drawCircle(ex, ey, 34, X.paint((1, 1, 1), 1)); c.drawCircle(ex, ey, 34, pen(7, "#17346e")); c.drawCircle(ex + 12, ey + 4, 14, X.paint(X.rgb("#17346e"), 1)); c.drawPath(_arc([(ex - 40, ey - 46), (ex, ey - 40), (ex + 40, ey - 20)]), pen(12, "#17346e"))
+        q_ = skia.Path(); q_.moveTo(*T[0]); [q_.lineTo(*x) for x in T[1:]]; q_.close(); c.drawPath(q_, X.paint(X.rgb("#ffffff"), 1)); c.drawPath(q_, pen(5, NV)); c.drawPath(p, pen(9))
+        if sg < 0: c.drawPath(_arc([(-60, -96), (30, -90), (110, -72)]), pen(10, "#ff9a4a"))
         c.restore()
+    c.save(); c.translate(hx, hy); xs = np.linspace(-1000, 0, 20); up = 1 + 0.06 * jaw
+    for sg in (-1, 1):
+        p = skia.Path(); p.moveTo(-1000, 0); [p.lineTo(x, sg * edge(x) * (1 + (up - 1) * max(0.0, 1 + x / 300))) for x in xs]; p.lineTo(-8, sg * 60); p.lineTo(0, 0); p.close(); c.drawPath(p, X.paint(X.rgb(BL if sg < 0 else WH), 1)); c.drawPath(_line([(x, sg * edge(x) * (1 + (up - 1) * max(0.0, 1 + x / 300))) for x in xs]), pen(9))
+    c.drawPath(_line([(-1000, 0), (0, 0)]), pen(9)); c.drawPath(_line([(-1000, -96), (-200, -98), (2, -95)]), pen(10, "#ff9a4a")); c.rotate(-op)
+    ex, ey = 62, -88; c.drawCircle(ex, ey, 34, X.paint((1, 1, 1), 1)); c.drawCircle(ex, ey, 34, pen(7, NV)); c.drawCircle(ex + 12, ey + 4, 14, X.paint(X.rgb(NV), 1)); c.drawPath(_arc([(ex - 40, ey - 46), (ex, ey - 40), (ex + 40, ey - 20)]), pen(12, NV)); c.restore()
     # crumbs
     r = np.random.default_rng(n); a_ = ph / 3.55
     if n > 0 and q < 1.62:
         for i in range(16): v = r.normal(0, 1, 2) * [420, 300] + [120, -420]; x, y = tipx - 40 + v[0] * a_, 960 + v[1] * a_ + 1500 * a_ * a_; s = r.uniform(7, 17); c.save(); c.translate(x, y); c.rotate(400 * a_ + 40 * i); c.drawRect(skia.Rect.MakeXYWH(-s, -s * 0.6, 2 * s, 1.2 * s), X.paint(X.rgb("#5f9bea" if i % 2 else "#f4fbff"), max(0, 1 - 3.0 * a_))); c.restore()
     a = np.frombuffer(sf.makeImageSnapshot().tobytes(), np.uint8).reshape(h, w, 4).astype(f32) / 255; g = cv2.GaussianBlur(a[..., 3], (0, 0), 5 * k)[..., None]; D = D * (1 - 0.30 * g); return D * (1 - a[..., 3:]) + a[..., [2, 1, 0]]
+
+
+def _line(P):
+    p = skia.Path(); p.moveTo(*P[0]); [p.lineTo(*x) for x in P[1:]]; return p
 
 
 def _arc(P):
@@ -368,7 +375,7 @@ def s26(f):
 def s27(f):
     q, t = f.q, f.t; ride(f, 1.9, size=0.33, look=-0.6, lid=0.3, lid2=0.25, hl=(-0.95, 2.45), sl="fist", **hush(t)); bird(f, on(f, 0.6), 0.13, zf=0.8)
     x, y = -4.02, -13.5; sc = 9 * math.sin(t * 1.9); p = dict(mouth="scowl", lid=0.40, browA=1.0, look=0.0, ht=-4 + 0.4 * sc, hx=0.06 * math.sin(t * 1.9), lean=-3, hl=(-0.80, 0.34), hr=(0.66, 0.34), sl="fist", sr="fist", front="lr"); f.card("boss", (x, y, G(x, y) + 0.03), size=0.33, flip=False, zf=0.2, over=lambda a, p: binoc(a, p), **p)
-    P = spot("27", 690, 1660); f.draw(lambda a: sleeper(a, t), 1.03, P, size=sz("27", P, 118), zf=0.25); f.focus = 7.0; f.dofk = 0.6; f.trs = 0.012
+    P = spot("27", 800, 1645); f.draw(lambda a: sleeper(a, t), 1.03, P, size=sz("27", P, 118), zf=0.5); f.focus = 7.0; f.dofk = 0.6; f.trs = 0.012
 
 
 def sleeper(a, t, z=1.0):
