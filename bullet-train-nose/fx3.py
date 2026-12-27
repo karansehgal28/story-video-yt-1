@@ -75,15 +75,15 @@ def on(f, s, th=90.0, gap=0.0, i=0):
 
 def ribbons(f, ths, amt=1.0, s0=-9.0, s1=24.0, gap=0.16, speed=26.0, col="#7fe3ff", core="#ffffff", wid=0.085, seed=3, back_=False, wave=0.05):
     """Calm air: thin bright ribbons that part at the tip and slide along the nose."""
-    k, tip, yaw = moves.T(f.s.id, f.t)[0][:3]; d, r = axes(yaw); S = np.concatenate([np.linspace(s0, -0.4, 26), np.linspace(-0.3, 3.0, 22), np.linspace(3.2, s1, 46)]); s_ = np.maximum(S, 0.0); w, tp, bt = (np.array([sect(k, q)[i] for q in np.maximum(s_, 0.01)]) for i in range(3)); zt = float(sect(k, 0.01)[1] + sect(k, 0.01)[2]) / 2; zc = np.where(S < 0, zt, bt + (tp - bt) * 0.47); w, hu, hd = np.where(S < 0, 0, w), np.where(S < 0, 0, tp - zc), np.where(S < 0, 0, zc - bt); g = np.random.default_rng(seed)
+    k, tip, yaw = moves.T(f.s.id, f.t)[0][:3]; d, r = axes(yaw); S = np.concatenate([np.linspace(s0, -0.4, 26), np.linspace(-0.3, 3.0, 22), np.linspace(3.2, s1, 46)]); s_ = np.maximum(S, 0.0); w, tp, bt = (np.array([sect(k, q)[i] for q in np.maximum(s_, 0.01)]) for i in range(3)); zt = float(sect(k, 0.01)[1] + sect(k, 0.01)[2]) / 2; zc = np.where(S < 0, zt, bt + (tp - bt) * 0.47); w, hu, hd = np.where(S < 0, 0, w), np.where(S < 0, 0, tp - zc), np.where(S < 0, 0, zc - bt); g = np.clip((S + 1.5) / 2.1, 0, 1); g = gap * g * g * (3 - 2 * g); cap = 15.0 * f.k        # they part softly in front of the tip and stay slim right at the lens
 
     def fn(D, z):
         l1, l2 = X.Lay(f.cam), X.Lay(f.cam)
         for i, th in enumerate(ths):
-            a = math.radians(th); o = 0.20 + 0.10 * (i % 3); q = np.sin(1.1 * S + 5 * f.t + 2.1 * i) * wave * np.clip(1 - s_ / 14, 0.25, 1); ry = np.sqrt((w + gap) ** 2 * (S > 0) + o * o) + q; rz = np.sqrt(((hu if math.sin(a) > 0 else hd) + gap) ** 2 * (S > 0) + o * o) + q
+            a = math.radians(th); o = 0.20 + 0.10 * (i % 3); q = np.sin(1.1 * S + 5 * f.t + 2.1 * i) * wave * np.clip(1 - s_ / 14, 0.25, 1); ry = np.sqrt((w + g) ** 2 + o * o) + q; rz = np.sqrt(((hu if math.sin(a) > 0 else hd) + g) ** 2 + o * o) + q
             P = np.array([tip[0], tip[1], tip[2]]) - S[:, None] * d + (ry * math.cos(a))[:, None] * r + np.stack([0 * S, 0 * S, zc + rz * math.sin(a)], 1); x, y, dd, v = X.vis(f.cam, z, P, 0.12); ok = dd > 0.4
             if ok.sum() < 4: continue
-            ph = 0.55 * (S + speed * -f.t) * 0.9 + 1.7 * i; pu = 0.35 + 0.65 * (0.5 + 0.5 * np.sin(ph)) ** 2; al = amt * v * pu * np.clip((S - s0) / 3.5, 0, 1) * np.clip((s1 - S) / 6, 0, 1); W_ = wid * f.cam.fpx / np.maximum(dd, 0.4); pt = np.stack([x, y], 1)[ok]
+            ph = 0.55 * (S + speed * -f.t) * 0.9 + 1.7 * i; pu = 0.35 + 0.65 * (0.5 + 0.5 * np.sin(ph)) ** 2; al = amt * v * pu * np.clip((S - s0) / 3.5, 0, 1) * np.clip((s1 - S) / 6, 0, 1); W_ = cap * np.tanh(wid * f.cam.fpx / np.maximum(dd, 0.4) / cap); pt = np.stack([x, y], 1)[ok]
             X.ribbon(l1.c, pt, W_[ok] * 2.6, X.rgb(col), 0.55 * al[ok], blend=skia.BlendMode.kSrcOver); X.ribbon(l2.c, pt, W_[ok], X.rgb(core), 0.95 * al[ok], blend=skia.BlendMode.kSrcOver)
         a_, m = l1.arr(); D = X.alpha_over(D, a_, m); b_, m = l2.arr(); D = X.alpha_over(D, b_, m); return X.screen(D, b_ * np.array(X.rgb(col), f32) * 0.5, 0.9, 12 * f.k, X.rgb(col))
     f.front.append(fn)
