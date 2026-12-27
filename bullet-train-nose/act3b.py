@@ -610,9 +610,9 @@ def glowhole(f, L, z, a, col=(1.0, 0.36, 0.08), far=1.0):
 def s39(f):
     """From above the tunnel: the next round train comes. The hero has his ear muffs on and brought popcorn."""
     q, t = f.q, f.t; tip = moves.T("39", t)[0][1][1]; H = gp("39", 285, 1400, 9.55); z_ = sz("39", H, 132); ch = abs(math.sin(t * 9))
-    for i, (n, th, s, fl) in enumerate((("beard", 112, 4.6, False), ("laugher", 66, 4.6, True))): f.card(n, on(f, s, th), size=0.50, flip=fl, contact=False, zf=3.0, ht=5 * math.sin(t * 13 + 2 * i), **(dict(hl=(-1.35, -0.75 + 0.25 * math.sin(t * 15)), sl="fist", rl=-95, front="l") if n == "beard" else {}))
+    wv = 0.25 * math.sin(t * 15); f.draw(lambda a: C.grandma(a, t, m="smile", v=0.9, look=-0.3, hands={-1: (-1.35, 1.55), 1: (1.55, -0.55 + wv)}), 4.05, on(f, 4.6, 104), size=0.52, zf=3.0, contact=False, ht=4 * math.sin(t * 9)); f.draw(lambda a: tower(a, t, 0.5 * math.sin(t * 8)), 0.65, on(f, 5.2, 72), size=0.46, zf=3.0, contact=False)        # this one had room for grandma
     k = 0.5 + 0.5 * math.sin(t * 7); p = rig.pose("hero", t=t, muffs=1.0, legfn=C.bent({-1: ((-0.75, 3.15), (-0.62, 4.0 + 0.1 * math.sin(t * 5))), 1: ((0.75, 3.15), (0.70, 4.0 - 0.1 * math.sin(t * 5)))}), mouth="grin" if k < 0.5 else "smile", lid=0.3, lid2=0.25, look=0.9, looky=-0.2, ht=5, hl=(-0.55, 1.95), sl="fist", rl=0, hr=(lerp(0.60, 0.30, k), lerp(1.55, 0.62, k)), sr="fist", br=1, front="lr", pl=lambda a, rot, side: _corn(a)); f.draw(hero_muffs(p), 3.05, H, size=z_, zf=2.5)
-    B = gp("39", 960, 1455, 9.55); f.draw(lambda a: bird_muffs(a, t), 1.0, B, size=sz("39", B, 66), zf=2.0, flip=True); f.shake = 0.10 + 0.35 * f.u; f.focus = 14.0; f.dofk = 0.4; f.trs = 0.010
+    B = gp("39", 960, 1455, 9.55); f.draw(lambda a: bird_muffs(a, t), 1.0, B, size=sz("39", B, 66), zf=2.0, flip=True); f.shake = 0.10 + 0.35 * f.u; f.focus = 22.0; f.dofk = 1.3; f.trs = 0.010; f.lin += [white(f, 0.85, gain=1.15)]        # flowers close to the lens stay soft
 
 
 def hero_muffs(p, cols=("#ff6a52", "#8d1420", "#ffc7b4")):
@@ -656,7 +656,7 @@ def s41(f):
         on_ = 0.10 + 0.07 * i; k = pulse(q, on_ + 0.04, 0.045); P = spot("41", x, y); pose = dict(sq=0.10 * k, t=t, ht=2 * math.sin(t * 9 + i)); pose.update({} if n == "laugher" else dict(eyes="shut" if q > on_ else "drop", lid=0.7))
         if q < on_: pose.update(hl=(-1.0, -0.2), hr=(1.0, -0.2), sl="open", sr="open", front="lr")
         p = rig.pose(n, **pose); dr = (0.0 if q > on_ else -1.2 * (1 - q / on_)); f.draw((lambda a, n=n, p=p: C3.with_muffs(n, p, COL[n])(a)) if q > on_ else (lambda a, n=n, p=p, dr=dr: _muffs_above(a, n, p, COL[n], dr)), rig.FOOT[n], P, size=sz("41", P, r), zf=0.4, contact=True)
-    P = spot("41", 560, 1790); z_ = sz("41", P, 120); f.draw(lambda a: C3.cat(a, t, muffs=True), 1.03, P, size=z_, zf=0.4); f.shake = 0.12; f.focus = 6.0; f.dofk = 0.6
+    P = spot("41", 690, 1800); z_ = sz("41", P, 120); f.draw(lambda a: C3.cat(a, t, muffs=True), 1.03, P, size=z_, zf=0.4); f.shake = 0.12; f.focus = 6.0; f.dofk = 0.6
 
 
 def _muffs_above(a, n, p, cols, dr):
@@ -721,7 +721,7 @@ def s45(f):
 
 @act("46")
 def s46(f):
-    q, t = f.q, f.t; u = q / f.d; p0, p1, p2 = np.array([1010.0, 1330.0]), np.array([720.0, 300.0]), np.array([-190.0, 640.0]); w = lambda v: (1 - v) ** 2 * p0 + 2 * v * (1 - v) * p1 + v * v * p2; D0 = lambda v: 1 / lerp(1 / 34.0, 1 / 5.2, v ** 1.2); v = min(1.0, u * 1.02); P = dp("46", *w(v), D0(v)); it = []
+    q, t = f.q, f.t; u = q / f.d; p0, p1, p2 = np.array([765.0, 1610.0]), np.array([1000.0, 170.0]), np.array([-190.0, 640.0]); w = lambda v: (1 - v) ** 2 * p0 + 2 * v * (1 - v) * p1 + v * v * p2; D0 = lambda v: 1 / lerp(1 / 34.0, 1 / 5.2, v ** 1.2); v = min(1.0, u * 1.02); P = dp("46", *w(v), D0(v)); it = []
     for i in range(34):
         s = v - 0.022 * (i + 1)
         if s <= 0: break
