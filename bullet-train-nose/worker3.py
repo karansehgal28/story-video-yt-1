@@ -24,6 +24,11 @@ def order(N):
     k, n = (int(q) for q in os.environ.get("SEG", "0/1").split("/")); todo = [i for i in range(N) if not os.path.exists(f"{out}/{i:05d}.png")]; a = todo[len(todo) * k // n] if todo else 0; return list(range(a, N)) + list(range(a))
 
 
+def fresh(t0=time.time(), src=("act3", "act3b", "film3", "fx3", "make3", "plan", "moves", "cast3", "cast4")):
+    """Start again with the new code when a picture was changed."""
+    if max(os.path.getmtime(f"{T3}{q}.py") for q in src) > t0: time.sleep(2); os.execv(sys.executable, [sys.executable] + sys.argv)
+
+
 if __name__ == "__main__":
     N = make3.N; ND = {i: make3.need(i) for i in range(N)}
     while True:
@@ -40,7 +45,7 @@ if __name__ == "__main__":
                 cv2.imwrite(p + ".part.png", make3.grain(make3.picture(i), i)[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 1]); os.replace(p + ".part.png", p)
             finally: os.remove(p + ".lock")
             did += 1; print(i, ND[i], "%.2fs" % (time.time() - a), flush=True)
-            if did % 25 == 0: r = ready()
+            if did % 8 == 0: fresh(); r = ready()
         if left == 0: break
-        if did == 0: time.sleep(8)
+        if did == 0: time.sleep(8); fresh()
     print("FINISHED", flush=True)

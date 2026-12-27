@@ -267,7 +267,7 @@ def s04(f):
 @act("05")
 def s05(f):
     t, q = f.t, f.q; k = inn(q, 0.15, 0.95, 1.3); st = ss(q, 0.75, 1.0); sh = 0.025 * k * math.sin(t * 95); boil = ss(q, 0.9, 1.05)
-    f.card("boss", (-1.45 + sh, -5.0, 0), flush=k, steam=1.2 * st, vein=ss(q, 0.5, 0.7), eyes="wide" if q < 0.42 else "drop", lid=0.18 + 0.10 * math.sin(t * 40) * k, mouth="o" if q < 0.30 else "grit", open=0.6, browA=lerp(0.0, 1.35, ss(q, 0.3, 0.6)), hat=1 + 0.12 * boil * abs(math.sin(t * 38)) + 0.16 * boil, mo=1.2 * k, sq=0.02 * math.sin(t * 60) * k, ht=1.6 * math.sin(t * 57) * k, hl=(-1.5, 2.0), hr=(1.5, 2.0), sl="fist", sr="fist", lean=-2 * k, look=0.5 * (1 - k))
+    f.card("boss", (-1.45 + sh, -5.0, 0.13), flush=k, steam=1.2 * st, vein=ss(q, 0.5, 0.7), eyes="wide" if q < 0.42 else "drop", lid=0.18 + 0.10 * math.sin(t * 40) * k, mouth="o" if q < 0.30 else "grit", open=0.6, browA=lerp(0.0, 1.35, ss(q, 0.3, 0.6)), hat=1 + 0.12 * boil * abs(math.sin(t * 38)) + 0.16 * boil, mo=1.2 * k, sq=0.02 * math.sin(t * 60) * k, ht=1.6 * math.sin(t * 57) * k, hl=(-1.5, 2.0), hr=(1.5, 2.0), sl="fist", sr="fist", lean=-2 * k, look=0.5 * (1 - k))
     if boil > 0:
         c = -1.45; items = []
         for i in range(12):
@@ -418,9 +418,9 @@ def s17b(f):
 
 @act("18")
 def s18(f):
-    t, q = f.t, f.q; sw = ss(q, 0.48, 0.60); a_ = t * 13; pos = (3.05, -6.85, 0); sz = 0.36; P = np.array([2.35 + 0.30 * math.cos(a_), -6.35, 2.02 + 0.22 * math.sin(a_)]); h1 = f.local("beard", pos, P, sz); h2 = (0.10 + 0.50 * math.cos(a_), -0.92 + 0.14 * math.sin(a_)); h = lerp(h1, h2, sw)
+    t, q = f.t, f.q; sw = ss(q, 0.48, 0.60); a_ = t * 13; pos = (3.05, -6.85, 0); sz = 0.36; P = np.array([2.35 + 0.30 * math.cos(a_), -6.35, 2.02 + 0.22 * math.sin(a_)]); h1 = f.local("beard", pos, P, sz); h2 = (0.48 + 0.32 * math.cos(a_), -0.98 + 0.16 * math.sin(a_)); h = lerp(h1, h2, sw)
     f.card("beard", pos, size=sz, hr=h, sr="fist", pr=cloth, front="r", br=1, look=-0.9 * (1 - sw), ht=4 * math.sin(a_) * sw, lid=0.62 if sw > 0.5 else 0.42, lean=-3)
-    H = f.at("beard", pos, (-0.35, -0.75), hr=sz); glint(f, H + np.array([0, -0.1, 0]), 0.46, 1.0 * pulse(q, 0.98, 0.12) + 0.6 * pulse(q, 0.74, 0.05), 25 + 160 * q); glint(f, np.array([1.45, -6.3, 2.5]), 0.9, pulse(q, 0.22, 0.09), 60 * q)
+    H = f.at("beard", pos, (-0.42, -0.72), hr=sz); glint(f, H + np.array([0, -0.1, 0]), 0.46, 1.0 * pulse(q, 0.98, 0.12) + 0.6 * pulse(q, 0.74, 0.05), 25 + 160 * q); glint(f, np.array([1.45, -6.3, 2.5]), 0.9, pulse(q, 0.22, 0.09), 60 * q)
     f.focus = 2.9; f.dofk = 0.9
 
 

@@ -21,7 +21,7 @@ def txt(d, xy, s, font, size, fill, w=0, anchor="mm", track=0, stroke=None):
 
 def plate():
     im = Image.new("RGB", (1500, 590), "#3a3f3c"); d = ImageDraw.Draw(im); d.rectangle((16, 16, 1483, 573), outline="#d9c78f", width=9)
-    txt(d, (750, 212), "山びこトンネル", JP, 196, "#f1e3b4", 5); txt(d, (750, 432), "ECHO TUNNEL", OSW, 150, "#f1e3b4", 0, track=16)
+    txt(d, (750, 150), "山びこトンネル", JP, 180, "#f1e3b4", 5); txt(d, (750, 332), "ECHO TUNNEL", OSW, 142, "#f1e3b4", 0, track=16)          # high on the board: the keystone hides its lower edge
     im.save(OUT + "plate.png")
 
 

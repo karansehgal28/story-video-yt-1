@@ -288,7 +288,7 @@ def s21(f):
 @act("22a")
 def s22a(f):
     q, t = f.q, f.t
-    for i, (n, x, y, r, dl) in enumerate((("bun", 185, 1560, 100, 0.10), ("beard", 480, 1600, 110, 0.0), ("laugher", 800, 1650, 122, 0.18))):
+    for i, (n, x, y, r, dl) in enumerate((("bun", 185, 1500, 104, 0.10), ("beard", 490, 1512, 114, 0.0), ("laugher", 820, 1530, 126, 0.18))):
         up = back(q, dl, dl + 0.24); P = spot("22a", x, y); z_ = sz("22a", P, r); fo = rig.FOOT[n]; k = dict(eyes="wide") if n != "laugher" else {}
         f.card(n, P, size=z_, ht=(3 if i % 2 else -3) + 3 * math.sin(t * 8 + i), lift=0.02 * abs(math.sin(t * 10 + i)), hl=(-0.72, 1.55), hr=(0.72, 1.55), sl="fist", sr="fist", front="lr", over=lambda a, p, up=up, i=i: _hold(a, up, i, t), **k)
     f.focus = 4.0; f.dofk = 0.5
@@ -354,7 +354,7 @@ def hush(t): return dict(hr=(0.42, 0.72), sr="point", rr=-88, front="r", mouth="
 def s25(f):
     q, t = f.q, f.t; u = q / f.d; ride(f, 3.0, size=0.42, wind=0.8, d=1, side=True, lean=-4, mouth="smirk", lid=0.35, lid2=0.30, hl=(-0.95, 2.4), hr=(1.2, 2.2), sl="fist", sr="fist")
     sh = 1.5 * math.sin(t * 34)
-    stand(f, "boss", 215, 1725, 116, dz=-0.05, **plug(ht=sh, sq=0.05, sweat=0.8)); stand(f, "bun", 475, 1690, 94, dz=-0.05, **plug(ht=-sh, look=0))
+    stand(f, "boss", 318, 1505, 112, dz=-0.05, **plug(ht=sh, sq=0.05, sweat=0.8)); stand(f, "bun", 128, 1445, 80, dz=-0.05, **plug(ht=-sh, look=0))
     f.focus = 9.0; f.dofk = 0.8; f.trs = 0.012
 
 
@@ -424,7 +424,7 @@ def _up(a):
 
 @act("29")
 def s29(f):
-    q, t = f.q, f.t; P = spot("29", 520, 1395); r = 235; z_ = sz("29", P, r); f.draw(lambda a: sleeper(a, t, 1.0), 1.03, P, size=z_, zf=0.6); f.focus = float(f.cam.project(P)[2]); f.dofk = 0.9; f.trs = 0.012
+    q, t = f.q, f.t; P = spot("29", 520, 1290); r = 235; z_ = sz("29", P, r); f.draw(lambda a: sleeper(a, t, 1.0), 1.03, P, size=z_, zf=0.6); f.focus = float(f.cam.project(P)[2]); f.dofk = 0.9; f.trs = 0.012
 
 
 @act("30")
@@ -538,10 +538,10 @@ def glowhole(f, L, z, a, col=(1.0, 0.36, 0.08)):
 @act("39")
 def s39(f):
     """From above the tunnel: the next round train comes. The hero has his ear muffs on and brought popcorn."""
-    q, t = f.q, f.t; tip = moves.T("39", t)[0][1][1]; H = gp("39", 275, 1455, 9.55); z_ = sz("39", H, 124); ch = abs(math.sin(t * 9))
+    q, t = f.q, f.t; tip = moves.T("39", t)[0][1][1]; H = gp("39", 285, 1400, 9.55); z_ = sz("39", H, 132); ch = abs(math.sin(t * 9))
     for i, (n, th, s, fl) in enumerate((("beard", 112, 4.6, False), ("laugher", 66, 4.6, True))): f.card(n, on(f, s, th), size=0.50, flip=fl, contact=False, zf=3.0, ht=5 * math.sin(t * 13 + 2 * i), **(dict(hl=(-1.35, -0.75 + 0.25 * math.sin(t * 15)), sl="fist", rl=-95, front="l") if n == "beard" else {}))
     k = 0.5 + 0.5 * math.sin(t * 7); p = rig.pose("hero", t=t, muffs=1.0, legfn=C.bent({-1: ((-0.75, 3.15), (-0.62, 4.0 + 0.1 * math.sin(t * 5))), 1: ((0.75, 3.15), (0.70, 4.0 - 0.1 * math.sin(t * 5)))}), mouth="grin" if k < 0.5 else "smile", lid=0.3, lid2=0.25, look=0.9, looky=-0.2, ht=5, hl=(-0.55, 1.95), sl="fist", rl=0, hr=(lerp(0.60, 0.30, k), lerp(1.55, 0.62, k)), sr="fist", br=1, front="lr", pl=lambda a, rot, side: _corn(a)); f.draw(hero_muffs(p), 3.05, H, size=z_, zf=2.5)
-    B = gp("39", 520, 1445, 9.55); f.draw(lambda a: bird_muffs(a, t), 1.0, B, size=sz("39", B, 66), zf=2.0, flip=True); f.shake = 0.10 + 0.35 * f.u; f.focus = 14.0; f.dofk = 0.4; f.trs = 0.010
+    B = gp("39", 960, 1455, 9.55); f.draw(lambda a: bird_muffs(a, t), 1.0, B, size=sz("39", B, 66), zf=2.0, flip=True); f.shake = 0.10 + 0.35 * f.u; f.focus = 14.0; f.dofk = 0.4; f.trs = 0.010
 
 
 def hero_muffs(p, cols=("#ff6a52", "#8d1420", "#ffc7b4")):
