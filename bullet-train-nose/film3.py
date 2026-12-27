@@ -219,7 +219,7 @@ def gangway(C, z):
     h, w = z.shape; k, n = int(0.045 * w) | 1, int(0.17 * w) | 1; m = np.pad((C[..., 3] > 0.5).astype(np.uint8), ((0, 0), (n, n)), mode="edge")
     b = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((k, k), np.uint8)); hole = ((cv2.morphologyEx(b, cv2.MORPH_CLOSE, np.ones((1, n), np.uint8)) > 0) & (m == 0))[:, n:-n]
     if hole.sum() < 12: return C, z
-    e = cv2.GaussianBlur(hole.astype(f32), (0, 0), 0.8); e = np.maximum(e, hole)[..., None]; q = np.concatenate([np.full((h, w, 3), 0.012, f32), np.ones((h, w, 1), f32)], -1)
+    e = cv2.dilate(hole.astype(np.uint8), np.ones((3, 5), np.uint8)); e = np.maximum(cv2.GaussianBlur(e.astype(f32), (0, 0), 0.8), e)[..., None]; q = np.concatenate([np.full((h, w, 3), 0.012, f32), np.ones((h, w, 1), f32)], -1)
     zn = cv2.erode(z, np.ones((5, n), np.uint8)); return (C * (1 - e) + q * e).astype(f32), np.where(hole & (zn < 1e5), zn + 0.5, z).astype(f32)
 
 

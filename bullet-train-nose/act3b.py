@@ -443,7 +443,7 @@ def _up(a):
 
 @act("29")
 def s29(f):
-    q, t = f.q, f.t; P = spot("29", 520, 1290); r = 235; z_ = sz("29", P, r); f.draw(lambda a: sleeper(a, t, 1.0), 1.03, P, size=z_, zf=0.6); f.focus = float(f.cam.project(P)[2]); f.dofk = 0.9; f.trs = 0.012
+    q, t = f.q, f.t; P = spot("29", 520, 1290); r = 235; z_ = sz("29", P, r); f.draw(lambda a: sleeper(a, t, 1.0), 1.03, P, size=z_, zf=2.2); f.focus = float(f.cam.project(P)[2]); f.dofk = 0.9; f.trs = 0.012
 
 
 @act("30")
