@@ -331,13 +331,13 @@ def s22a(f):
     q, t = f.q, f.t
     for i, (n, x, y, r, dl) in enumerate((("bun", 185, 1500, 104, 0.10), ("beard", 490, 1512, 114, 0.0), ("laugher", 820, 1530, 126, 0.18))):
         up = back(q, dl, dl + 0.24); P = spot("22a", x, y); z_ = sz("22a", P, r); fo = rig.FOOT[n]; k = dict(eyes="wide") if n != "laugher" else {}
-        f.card(n, P, size=z_, ht=(3 if i % 2 else -3) + 3 * math.sin(t * 8 + i), lift=0.02 * abs(math.sin(t * 10 + i)), hl=(-0.72, 1.55), hr=(0.72, 1.55), sl="fist", sr="fist", front="lr", over=lambda a, p, up=up, i=i: _hold(a, up, i, t), **k)
+        f.card(n, P, size=z_, ht=(3 if i % 2 else -3) + 3 * math.sin(t * 8 + i), lift=0.02 * abs(math.sin(t * 10 + i)), hl=(-1.05, 2.25 + 1.2 * (1 - up)), hr=(1.05, 2.25 + 1.2 * (1 - up)), sl="fist", sr="fist", front="lr", over=lambda a, p, up=up, i=i: _hold(a, up, i, t), **k)
     f.focus = 4.0; f.dofk = 0.5
 
 
 def _hold(a, up, i, t):
-    with a.at(0.0, 2.30 + 1.6 * (1 - up), (-4, 3, -2)[i] + 1.5 * math.sin(6 * t + i)): paper_news(a, 2.05, 2.3)
-    for s in (-1, 1): rig.hand(a, "fist", s * 1.05, 2.25 + 1.6 * (1 - up), 0, s, 0.95)
+    with a.at(0.0, 2.30 + 1.2 * (1 - up), (-4, 3, -2)[i] + 1.5 * math.sin(6 * t + i)): paper_news(a, 2.05, 2.3)
+    for s in (-1, 1): rig.hand(a, "fist", s * 1.05, 2.25 + 1.2 * (1 - up), 0, s, 0.95)        # the body's own hands sit at the same spot
 
 
 @act("22b")
