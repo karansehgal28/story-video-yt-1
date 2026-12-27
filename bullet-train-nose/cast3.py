@@ -44,11 +44,12 @@ def bird(a, t=0.0):
         a.line(q, 0.085, INK, taper=(0.0, 0.8)); a.line(q, 0.045, BL, taper=(0.0, 0.8))
 
 
-def bird_fly(a):
-    """Kingfisher on the wing, seen from the side, beak first, flying to the right."""
-    BL, BD, BLt = "#1f7fd6", "#0c3f86", "#7fd0ff"
+def bird_fly(a, flap=1.0):
+    """Kingfisher on the wing, seen from the side, beak first, flying to the right. flap: 1 wings up, 0 edge on, -0.7 wings down."""
+    BL, BD, BLt = "#1f7fd6", "#0c3f86", "#7fd0ff"; fl = flap if abs(flap) > 0.12 else 0.12 * (1 if flap >= 0 else -1)
 
     def wing(pts, col, dk, feathers):
+        r = -0.16 if col != BL else 0.02; m = lambda P: [(x + 0.16 * (1 - fl), r + fl * (y - r), *c) for x, y, *c in P]; pts = m(pts); feathers = [m(q) for q in feathers]
         a.shape(smooth(pts), col, 0.062, shade=dk, sa=0.6, sdx=0.08, sdy=0.08, sblur=0.07, lite=BLt if col == BL else None, la=0.7) if col == BL else a.shape(smooth(pts), col, 0.062)
         for q in feathers:
             a.line(q, 0.032, "#06234f", taper=(0.2, 0.3))
@@ -83,7 +84,7 @@ def bird_fly(a):
     wing([(0.40, -0.02), (0.18, -0.46), (-0.22, -1.10), (-1.02, -1.78, "c"), (-1.08, -1.44), (-1.30, -1.30, "c"), (-1.20, -1.04), (-1.36, -0.86, "c"), (-1.12, -0.66), (-1.16, -0.44, "c"), (-0.72, -0.10), (-0.10, 0.22)], BL, BD,
          [[(-0.16, -0.36), (-0.62, -0.98), (-1.00, -1.56)], [(-0.24, -0.20), (-0.76, -0.72), (-1.20, -1.10)], [(-0.26, -0.06), (-0.74, -0.42), (-1.18, -0.76)]])
     for k in range(5):
-        a.shape(oval(0.10 - 0.13 * k, -0.26 - 0.19 * k, 0.040), BLt, 0.0)
+        a.shape(oval(0.10 - 0.13 * k + 0.16 * (1 - fl), 0.02 + fl * (-0.28 - 0.19 * k), 0.040), BLt, 0.0)
 
 
 def cat(a, t=0.0, muffs=False):

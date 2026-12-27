@@ -112,11 +112,11 @@ def s09(f):
 @act("10")
 def s10(f):
     t, q = f.t, f.q; w = t * 3.1; P = dp("10", lerp(760, 470, q / f.d), lerp(560, 470, q / f.d) + 26 * math.sin(t * 4), 9.0)
-    f.draw(lambda a: birdfly(a, t), 1.0, P, size=0.62, zf=5.0, noshadow=True, tilt=8 * math.sin(t * 4)); f.dofk = 0.0; f.trs = 0.012
+    f.draw(lambda a: birdfly(a, t), 1.0, P, size=0.62, zf=5.0, noshadow=True, tilt=8 * math.sin(t * 4)); f.dofk = 0.0; f.trs = 0.012; f.mb = 0.12
 
 
 def birdfly(a, t):
-    a.c.save(); k = 0.72 + 0.42 * math.sin(t * 24); a.c.scale(1, 1); C3.bird_fly(a); a.c.restore()
+    C3.bird_fly(a, 0.15 + 0.85 * math.cos(2 * math.pi * 4.5 * t))
 
 
 @act("11")
