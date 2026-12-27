@@ -463,7 +463,7 @@ def s31(f):
 @act("32")
 def s32(f):
     q, t = f.q, f.t; v = loud(t)
-    stand(f, "boss", 760, 1800, 158, dz=0.0, eyes="happy", mouth="yell", open=0.30 + 0.70 * v, look=-0.5, ht=9 + 4 * v, lean=9 + 3 * v, hl=(-1.22, 0.02), sl="open", rl=-62, hr=(0.75, 2.05), sr="fist", front="l", hat=1 + 0.10 * v, mo=v)
+    stand(f, "boss", 800, 1800, 158, dz=0.0, eyes="happy", mouth="yell", browA=0.0, open=0.30 + 0.70 * v, look=-0.5, ht=-9 - 4 * v, lean=-8 - 3 * v, hl=(-1.56, 0.34), sl="open", rl=-62, hr=(0.75, 2.05), sr="fist", front="l", hat=1 + 0.10 * v, mo=v)
     n = "speed298" if q < 0.42 else "speed312" if q < 0.84 else None
     if n: a = math.radians(12); c, s_ = math.cos(a), math.sin(a); R = lambda x, y, z: np.array([-6.35 + 0.94 * (c * x - s_ * y), -17.2 + 0.94 * (s_ * x + c * y), 0.94 * z]); w, h = 0.96, 0.992; f.front.insert(0, glow_quad(f, n, R(-w, -0.15, 2.05 + h), R(w, -0.15, 2.05 + h), R(-w, -0.15, 2.05 - h), R(w, -0.15, 2.05 - h)))
     f.focus = 5.5; f.dofk = 0.5; f.trs = 0.012
