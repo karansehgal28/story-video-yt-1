@@ -551,13 +551,13 @@ def angry(a, t):
 @act("38")
 def s38(f):
     q, t = f.q, f.t; u = q / f.d; g = ss(q, 0.45, 1.5); A, B = spot("38", 95, 1560), spot("38", 330, 1440); P = lerp(A, B, min(1, u * 1.05)); z_ = sz("38", B, 118)
-    f.card("boss", P, size=z_, walk=q * 1.9, face=1, eyes="happy", mouth="smile", ht=5 * math.sin(q * 12), hl=(-1.05, 2.3), hr=(1.0, 2.3), sl="fist", sr="fist", look=0.6, hat=1.0)
-    f.fires = [([(0, 6, 3), (0, 12, 3)], (1.0, 0.45, 0.12), 70.0 * g, 2.0)]; flick = 0.85 + 0.15 * math.sin(t * 41); f.lin.append(lambda L, z: glowhole(f, L, z, 0.55 * g * flick)); FX.leaves(f, (0, -0.5, 1.2), (0.2, -4.5 * g, 0.5), f.s.t0 + 0.55, 34, 6, sp=1.0, up=0.8, size=0.07, box=1.6); f.shake = 0.18 * g; f.focus = 9.0; f.dofk = 0.5
+    f.card("boss", P, size=z_, walk=q * 1.9, face=1, eyes="happy", mouth="grin", browA=0.0, ht=5 * math.sin(q * 12), hl=(-1.05, 2.3), hr=(1.0, 2.3), sl="fist", sr="fist", look=0.6, hat=1.0)
+    f.fires = [([(0, 6, 3), (0, 12, 3)], (1.0, 0.45, 0.12), 30.0 * g, 2.0)]; flick = 0.85 + 0.15 * math.sin(t * 41); f.lin.append(lambda L, z: glowhole(f, L, z, 0.34 * g * flick, far=lerp(0.30, 0.55, g))); FX.leaves(f, (0, -0.5, 1.2), (0.2, -4.5 * g, 0.5), f.s.t0 + 0.55, 34, 6, sp=1.0, up=0.8, size=0.07, box=1.6); f.shake = 0.18 * g; f.focus = 9.0; f.dofk = 0.5
 
 
-def glowhole(f, L, z, a, col=(1.0, 0.36, 0.08)):
-    """Orange light growing in the black of the tunnel."""
-    P = f.P; ins = np.clip((P[..., 1] - 0.3) / 2.0, 0, 1) * (np.abs(P[..., 0]) < 3.6) * (P[..., 2] < 7.1); ins = cv2.GaussianBlur(ins.astype(f32), (0, 0), 1.5 * f.k); x, y, d = f.cam.project(np.array([0.0, 26.0, 3.1])); h, w = z.shape; yy, xx = np.mgrid[0:h, 0:w].astype(f32); r = 4.2 * f.cam.fpx / float(f.cam.project(np.array([0.0, 6.0, 3.0]))[2]); q = ((xx - float(x)) ** 2 + (yy - float(y)) ** 2) / (r * r); n = 0.75 + 0.25 * np.sin(6 * f.t + 0.02 * yy / f.k); return L + (ins * a * (0.35 + 1.9 * np.exp(-2.2 * q)) * n)[..., None] * np.array(col, f32)
+def glowhole(f, L, z, a, col=(1.0, 0.36, 0.08), far=1.0):
+    """Orange light growing in the black of the tunnel; far < 1: it is still small and deep inside."""
+    P = f.P; ins = np.clip((P[..., 1] - 0.3) / 2.0, 0, 1) * (np.abs(P[..., 0]) < 3.6) * (P[..., 2] < 7.1); ins = cv2.GaussianBlur(ins.astype(f32), (0, 0), 1.5 * f.k); x, y, d = f.cam.project(np.array([0.0, 26.0, 3.1])); h, w = z.shape; yy, xx = np.mgrid[0:h, 0:w].astype(f32); r = far * 4.2 * f.cam.fpx / float(f.cam.project(np.array([0.0, 6.0, 3.0]))[2]); q = ((xx - float(x)) ** 2 + (yy - float(y)) ** 2) / (r * r); n = 0.75 + 0.25 * np.sin(6 * f.t + 0.02 * yy / f.k); return L + (ins * a * (0.35 + 1.9 * np.exp(-2.2 * q)) * n)[..., None] * np.array(col, f32)
 
 
 @act("39")
@@ -637,17 +637,17 @@ def eager(q, t): return dict(eyes="happy", mouth="grin", browA=0.0)
 
 @act("43")
 def s43(f):
-    q, t = f.q, f.t; u = q / f.d; k = back(q, 0.12, 0.50, 1.0); g = 0.45 + 0.35 * u; fl = 0.85 + 0.15 * math.sin(t * 37)
-    P = spot("43", 400, 1740); z_ = sz("43", P, 150); f.card("boss", P, size=z_, lean=lerp(0, 17, k), ht=lerp(0, 13, k), hx=0.10 * k, eyes="happy", mouth="grin", browA=0.0, hr=(lerp(1.2, 1.26, k), lerp(2.0, 0.05, k)), sr="open", rr=-118, front="r", hl=(-0.95, 2.15), sl="fist", zf=0.4)
-    f.fires = [([(0, 6, 3), (0, 14, 3)], (1.0, 0.42, 0.10), 75.0 * g * fl, 2.0)]; f.lin.append(lambda L, z: glowhole(f, L, z, 0.50 * g * fl)); FX.leaves(f, (0.2, -0.2, 1.6), (0.1, -5.0, 0.4), f.s.t0 - 0.4, 44, 6, sp=1.0, up=0.5, size=0.06, box=1.8, loop=1.2, life=1.2); f.shake = 0.10 + 0.25 * u; f.focus = 7.0; f.dofk = 0.5
+    q, t = f.q, f.t; u = q / f.d; k = back(q, 0.12, 0.50, 1.0); g = 0.16 + 0.54 * u ** 1.3; fl = 0.85 + 0.15 * math.sin(t * 37)
+    P = spot("43", 400, 1740); z_ = sz("43", P, 150); f.card("boss", P, size=z_, lean=lerp(0, 17, k), ht=lerp(0, 13, k), hx=0.10 * k, eyes="happy", mouth="grin", browA=0.0, hr=(lerp(1.2, 1.62, k), lerp(2.0, 0.42, k)), sr="open", rr=-118, front="r", hl=(-0.95, 2.15), sl="fist", zf=0.4)
+    f.fires = [([(0, 6, 3), (0, 14, 3)], (1.0, 0.42, 0.10), 75.0 * g * fl, 2.0)]; f.lin.append(lambda L, z: glowhole(f, L, z, 0.62 * g * fl, far=lerp(0.40, 1.0, u))); FX.leaves(f, (0.2, -0.2, 1.6), (0.1, -5.0, 0.4), f.s.t0 - 0.4, 44, 6, sp=1.0, up=0.5, size=0.06, box=1.8, loop=1.2, life=1.2); f.shake = 0.10 + 0.25 * u; f.focus = 7.0; f.dofk = 0.5
 
 
 @act("44")
 def s44(f):
     """His grin freezes, the light turns orange, and only now does he understand."""
-    q, t = f.q, f.t; re = 0.70; k = ss(q, re, re + 0.10); g = ss(q, 0.35, 1.30); fl = 0.88 + 0.12 * math.sin(t * 43); sh = 0.03 * k * math.sin(t * 70); C0 = np.array([-0.86, -1.55, -0.02]); r = 0.345
-    x, y, d = (float(v) for v in ray("44", 0, 0)[0].project(C0 + np.array([0, 0, 4.60 * r]))); P = dp("44", 560, 880, d); z_ = sz("44", P, 285); P = P - np.array([0, 0, 4.60 * z_])
-    hold = dict(eyes="happy", mouth="grin", browA=0.0, hr=(1.24, 0.05), sr="open", rr=-118, front="r"); oh = dict(eyes="wide", look=0.95 if q < re + 0.38 else 0.0, mouth="worry" if q < re + 0.38 else "o", open=0.55, browA=-0.5, browL=0.16, browR=0.16, sweat=min(1, (q - re) * 3), hr=(1.30, 0.25 + 0.5 * k), sr="open", rr=-100, front="r")
+    q, t = f.q, f.t; re = 0.70; k = ss(q, re, re + 0.10); g = 0.24 + 0.76 * ss(q, 0.25, 1.30); fl = 0.88 + 0.12 * math.sin(t * 43); sh = 0.03 * k * math.sin(t * 70); C0 = np.array([-0.86, -1.55, -0.02]); r = 0.345
+    x, y, d = (float(v) for v in ray("44", 0, 0)[0].project(C0 + np.array([0, 0, 4.60 * r]))); P = dp("44", lerp(425, 560, k), 880, d); z_ = sz("44", P, 285); P = P - np.array([0, 0, 4.60 * z_])
+    hold = dict(eyes="happy", mouth="grin", browA=0.0, hr=(1.52, 0.38), sr="open", rr=-118, front="r"); oh = dict(eyes="wide", look=0.95 if q < re + 0.38 else 0.0, mouth="worry" if q < re + 0.38 else "o", open=0.55, browA=-0.5, browL=0.16, browR=0.16, sweat=min(1, (q - re) * 3), hr=(1.30, 0.25 + 0.5 * k), sr="open", rr=-100, front="r")
     f.card("boss", P, size=z_, lean=lerp(12, 5, k), ht=lerp(11, 2, k) + 40 * sh, hx=sh, hat=1 + 0.35 * g * abs(math.sin(t * 26)) * k, mo=1.4 * g, hair=0.4 * g, **(hold if q < re else oh), zf=3.0, contact=False)
     x_, y_, _ = px(f, f.at("boss", P, (1.2, 0), hr=z_)); f.lin.append(lambda L, z: sidelight(f, L, g * fl)); f.back.append(lambda D, z: D * (1 - 0.0)); f.post.append(lambda D, z: warm(f, D, g * fl)); FX.streaks(f, P + np.array([1.2, 0.9, 2.2]), (-9, -9, 0.4), 40, 4, f.s.t0 + 0.55, 0.35, w=0.008, L=0.05, sp=1.0, box=1.0, a=0.9 * g, col="#ffe6b0"); FX.leaves(f, P + np.array([1.0, 0.8, 2.0]), (-3.5, -3.5, 0.3), f.s.t0 + 0.5, 30, 6, sp=0.8, up=0.3, size=0.035, box=0.8, loop=0.9, life=0.9); f.shake = 0.08 + 0.55 * g ** 2; f.focus = d; f.dofk = 1.0; f.evb = 0.15
 

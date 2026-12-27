@@ -248,6 +248,7 @@ def train_shade(P, f):
         for h in (0.5, 1.2, 2.0, 2.8, 3.5):
             k = np.maximum(0, h - Z) / -sun[2]; s = S + sg * sun[ax] * k; x = X - sun[cr] * k; w, tp, bt = sect(kind, np.clip(s, 0, 27)); on = (s > 0) & (s < L) & (h < tp) & (h > bt) & (Z < h - 0.05); o = np.maximum(o, np.where(on, np.clip((w - np.abs(x)) / 0.10, 0, 1), 0))
         w, tp, bt = sect(kind, np.clip(S, 0, 27)); u = np.maximum(u, np.clip((w - np.abs(X)) / 0.35, 0, 1) * (S > 0.4) * (S < L) * (Z < 0.3))
+    if f.s.set == "cut": g = np.clip((q[..., 2] + 0.80) / 0.08, 0, 1); o, u = o * g, u * g        # not on the sliced ground below the track
     h, w = P.shape[:2]; o, u = cv2.GaussianBlur(o, (0, 0), 1.2), cv2.GaussianBlur(u, (0, 0), 2.0); return cv2.resize(o, (w, h), interpolation=cv2.INTER_LINEAR), cv2.resize(u, (w, h), interpolation=cv2.INTER_LINEAR)
 
 
