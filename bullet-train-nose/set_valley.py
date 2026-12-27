@@ -184,10 +184,8 @@ def portal(m, r):
     # name plate: "Yamabiko" is the Japanese word for a mountain echo
     from PIL import Image, ImageDraw, ImageFont
     p = "/home/claude/jet/train/tex/plate.png"
-    im = Image.new("RGB", (1500, 420), "#3a3f3c"); d = ImageDraw.Draw(im); d.rectangle((16, 16, 1483, 403), outline="#d9c78f", width=9)
-    d.text((750, 205), "山びこトンネル", font=ImageFont.truetype("/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf", 196), fill="#f1e3b4", anchor="mm", stroke_width=5, stroke_fill="#f1e3b4"); im.save(p)
-    box((3.5, 0.10, 1.02), (0, -0.075, 8.30), mat=m["blk"], bevel=0.02)
-    quad(3.36, 0.94, (0, -0.135, 8.30), (0, 0, 0), picture("plate", p, rough=0.5, wear=0.12))
+    box((3.60, 0.10, 1.46), (0, -0.075, 8.12), mat=m["blk"], bevel=0.02)
+    quad(3.46, 1.36, (0, -0.135, 8.12), (0, 0, 0), picture("plate", p, rough=0.5, wear=0.12))
     # wing walls that hold the hill back, with a sloping cap
     T = lambda y: 7.25 + 0.84 * y
     for sg in (-1, 1):
@@ -397,6 +395,8 @@ def plants(near, dens=1.0, quick=False, clear=()):
     FN = [FL.fern("fn%d" % i, 97 + i, GR) for i in range(2)]; RC = FL.blades("rc", 99, RI, n=18, h=0.52, r=0.09, w=0.014, lean=0.35)
 
     def put(name, ms, x, y, s, sink=0.0, z=None, nrm=None):
+        if len(x) == 0:
+            return                                              # nothing of this kind grows near this camera
         z = height(x, y) if z is None else z
         k = g.integers(len(ms), size=len(x))
         for i, me in enumerate(ms):
@@ -457,7 +457,7 @@ def plants(near, dens=1.0, quick=False, clear=()):
         vx = g.uniform(-6.2, 6.2) if k < 40 else g.choice((-1, 1)) * g.uniform(3.8, 6.2)
         L_ = g.uniform(0.6, 2.3) if abs(vx) < 3.4 else g.uniform(1.2, 6.0)
         m_ = int(L_ * 34); zz = 9.38 - L_ * g.random(m_) ** 0.85; xx = vx + 0.22 * np.sin(zz * 2.1 + k) + g.normal(0, 0.12, m_)
-        k_ = (np.abs(xx) > np.array([half_open(min(q, HA - .01)) if q < HA else 0 for q in zz]) + 0.5) & ~((np.abs(xx) < 2.0) & (zz > 7.6) & (zz < 9.0))
+        k_ = (np.abs(xx) > np.array([half_open(min(q, HA - .01)) if q < HA else 0 for q in zz]) + 0.5) & ~((np.abs(xx) < 2.05) & (zz > 7.2) & (zz < 9.05))
         xx, zz = xx[k_], zz[k_]; m_ = len(xx)
         P.append(np.stack([xx, -0.10 - g.uniform(0, 0.10, m_) - 0.28 * (zz > 8.95), zz], 1)); d = g.normal(0, 0.5, (m_, 3)) + np.array([0, -1.0, 0.25]); D.append(d / np.linalg.norm(d, axis=1, keepdims=True))
         S.append(g.uniform(0.07, 0.13, m_)); NR.append(np.tile([0, -0.9, 0.45], (m_, 1))); U.append(np.stack([g.random(m_), g.uniform(0.25, 1, m_)], 1))
@@ -520,7 +520,85 @@ def ground():
     grid("land", np.stack([xx, yy, Z], -1), G, drop=k, attrs=dict(wet=wet, paddy=pad, wood=wd))
 
 
-def build(tip=-6.0, heading=1, near=(0, -14, 26), train=True, lights_on=True, dens=1.0, quick=False, sunk=4.6, skyk=0.95, clear=(), wires=True):
+# ------------------------------------------------------------------ station
+SY0, SY1, SZ = -135.0, -101.5, 1.08                                 # platform along the right side of the track
+
+
+def station(m):
+    TEX = "/home/claude/jet/train/tex/"
+    plat = surf("plat", "#b9b4a8", 0.55, coat=0.12, dirt=0.35, var=0.10, scale=0.5); tac = surf("tact", "#f6c21a", 0.5, dirt=0.25); wht = surf("pwht", "#f3f1ea", 0.4, coat=0.2, dirt=0.15); grn = surf("pgrn", "#2f7d54", 0.4, coat=0.2, dirt=0.2); stl = surf("pstl", "#dfe3e6", 0.35, metal=0.3, dirt=0.15)
+    yc, L = (SY0 + SY1) / 2, SY1 - SY0; x0, x1 = 1.86, 7.4
+    box((x1 - x0, L, 0.30), ((x0 + x1) / 2, yc, SZ - 0.15), mat=plat, bevel=0.02); box((x1 - x0 - 0.5, L - 0.4, 1.9), ((x0 + x1) / 2 + 0.25, yc, SZ - 1.2), mat=m["conc"], bevel=0)
+    box((0.10, L, 0.012), (x0 + 0.06, yc, SZ + 0.003), mat=wht, bevel=0)
+    for k in range(int(L / 0.42)):
+        box((0.40, 0.40, 0.012), (x0 + 0.92, SY0 + 0.25 + 0.42 * k, SZ + 0.004), mat=tac, bevel=0.004)
+    with Bag("tdots", False) as b:
+        for i in range(4):
+            for j in range(4):
+                cyl(0.022, 0.012, (-0.15 + 0.10 * i, -0.15 + 0.10 * j, 0.012), mat=tac, n=10)
+    for k in range(int(L / 0.42)):
+        b.put((x0 + 0.92, SY0 + 0.25 + 0.42 * k, SZ + 0.004))
+    # canopy on green posts
+    for y in np.arange(SY0 + 3, SY1 - 1, 5.6):
+        box((0.20, 0.20, 3.3), (5.2, y, SZ + 1.65), mat=grn, bevel=0.02)
+        for sx in (-1, 1):
+            beam((5.2, y, SZ + 2.35), (5.2 + sx * 1.5, y, SZ + 3.28), 0.12, 0.12, grn, 0.01)
+        beam((2.5, y, SZ + 3.36), (7.6, y, SZ + 3.36), 0.13, 0.20, grn, 0.01)
+    P = np.zeros((2, 70, 3)); X = np.linspace(2.35, 7.75, 70)
+    for i, y in enumerate((SY0 + 1, SY1 - 0.6)):
+        P[i, :, 0], P[i, :, 1], P[i, :, 2] = X, y, SZ + 3.52 + 0.16 * np.abs(X - 5.2) / 2.7 + 0.025 * np.sign(np.sin(X * 24))
+    grid("canopy", P, stl); box((0.10, L - 1.6, 0.34), (2.36, yc + 0.2, SZ + 3.62), mat=grn, bevel=0.01)
+    lm = glow("plamp", "#fff3d2", 5.0)
+    for y in np.arange(SY0 + 5.8, SY1 - 2, 5.6):
+        box((0.16, 1.5, 0.07), (4.0, y, SZ + 3.34), mat=lm, bevel=0.01)
+    # station signs, clock, bench, drinks machine, flowers
+    for y in (SY0 + 12.2, SY1 - 5.4):
+        for x in (5.75, 7.15):
+            box((0.07, 0.07, 2.0), (x, y, SZ + 1.0), mat=grn, bevel=0.01)
+        box((1.72, 0.07, 0.68), (6.45, y, SZ + 1.72), mat=wht, bevel=0.01); quad(1.66, 0.622, (6.45, y - 0.045, SZ + 1.72), (0, 0, 0), picture("stsign", TEX + "station.png", 0.3, coat=0.3))
+    for y in (-124.0, -108.5):
+        box((0.05, 1.86, 0.74), (7.24, y, SZ + 1.80), mat=grn, bevel=0.01); quad(1.78, 0.667, (7.20, y, SZ + 1.80), (0, 0, -90), picture("stsign", TEX + "station.png", 0.3, coat=0.3))
+    cyl(0.30, 0.10, (3.6, SY1 - 6.3, SZ + 3.02), (90, 0, 0), grn, n=36, bevel=0.02); cyl(0.26, 0.112, (3.6, SY1 - 6.3, SZ + 3.02), (90, 0, 0), wht, n=36); rod((3.6, SY1 - 6.3, SZ + 3.3), (3.6, SY1 - 6.3, SZ + 3.55), 0.02, grn)
+    for a, l in ((52, 0.13), (300, 0.20)):
+        rod((3.6, SY1 - 6.365, SZ + 3.02), (3.6 + l * math.sin(math.radians(a)), SY1 - 6.365, SZ + 3.02 + l * math.cos(math.radians(a))), 0.012, m["blk"])
+    for y in (-126.5, -112.0):
+        box((0.80, 0.98, 1.86), (6.85, y, SZ + 0.93), mat=m["red"], bevel=0.03); quad(0.96, 1.72, (6.44, y, SZ + 0.95), (0, 0, -90), picture("vend", TEX + "vending.png", 0.25, emit=0.55, coat=0.4))
+    for y in (-119.5, -117.2, -104.8):
+        for k in range(4):
+            box((0.44, 0.42, 0.05), (6.75, y + 0.47 * k, SZ + 0.44), mat=grn, bevel=0.02); box((0.05, 0.42, 0.36), (6.99, y + 0.47 * k, SZ + 0.72), (0, 10, 0), grn, bevel=0.02)
+        box((0.10, 1.8, 0.40), (6.8, y + 0.70, SZ + 0.21), mat=stl, bevel=0.01)
+    for y in np.arange(SY0 + 1, SY1, 2.0):
+        for z in (0.45, 0.95):
+            box((0.05, 1.95, 0.05), (7.36, y + 0.5, SZ + z), mat=wht, bevel=0.008)
+        box((0.07, 0.07, 1.05), (7.36, y - 0.5, SZ + 0.52), mat=wht, bevel=0.008)
+
+
+def board(m, x, y, rot, v=320, z=1.0, s=1.0):
+    """Trackside speed display."""
+    with Bag("spd%d" % v, False) as b:
+        for sx in (-0.75, 0.75):
+            box((0.12, 0.12, 3.4), (sx, 0.10, 0.5), mat=m["mast"], bevel=0.01)
+        box((2.08, 0.26, 2.14), (0, 0, 2.05), mat=m["blk"], bevel=0.04); quad(1.92, 1.984, (0, -0.135, 2.05), (0, 0, 0), picture("spdp%d" % v, "/home/claude/jet/train/tex/speed%d.png" % v, 0.35, emit=2.4)); box((2.3, 0.62, 0.07), (0, -0.14, 3.18), (8, 0, 0), m["mast"], bevel=0.01)
+    return b.put((x, y, z), (0, 0, rot), s)
+
+
+def warning(m, x, y, rot, z=None, s=1.0):
+    """The sign that tells everybody about the boom. The boss stands right next to it."""
+    z = float(height(x, y)) if z is None else z
+    with Bag("warn", False) as b:
+        cyl(0.045, 2.6, (0, 0.05, 1.2), mat=m["mast"], n=16); quad(1.0, 1.29, (0, -0.012, 1.95), (0, 0, 0), picture("warnp", "/home/claude/jet/train/tex/boom.png", 0.4, coat=0.2, wear=0.06)); box((1.02, 0.02, 1.31), (0, 0.0, 1.95), mat=m["mast"], bevel=0.0)
+    return b.put((x, y, z), (0, 0, rot), s)
+
+
+def turn_ridges(objs, about=(0.0, -88.0)):
+    """The same mountains, standing at the lower end of the valley, for views that look away from the tunnel."""
+    M = Matrix.Translation((about[0], about[1], 0)) @ Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Translation((-about[0], -about[1], 0))
+    for o in objs:
+        if o.parent is None:
+            o.matrix_world = M @ o.matrix_world
+
+
+def build(tip=-6.0, heading=1, near=(0, -14, 26), train=True, lights_on=True, dens=1.0, quick=False, sunk=4.6, skyk=0.95, clear=(), wires=True, stat=False, turned=False, extra=None, sunk_=None):
     r = random.Random(5); m = mats(); t0 = time.time()
     ground(); portal(m, r); track(m, r); masts(m, wires)
     pebbles(m, r, near)
@@ -539,7 +617,13 @@ def build(tip=-6.0, heading=1, near=(0, -14, 26), train=True, lights_on=True, de
         for j, q in enumerate((-0.72, -0.4, 0, 0.4, 0.72)):
             px = -4.6 + q + 0.10 * math.sin(yy * 0.7 + j); P[i, j] = (px, yy, float(height(px, yy)) + 0.045 - 0.05 * (abs(q) > 0.6))
     grid("path", P, m["path"], flip=True)
-    pl = plants(near, dens, quick, clear); ridges(pl)
+    pl = plants(near, dens, quick, clear); o0 = set(bpy.context.scene.collection.objects); ridges(pl)
+    if turned:
+        turn_ridges([o for o in bpy.context.scene.collection.objects if o not in o0])
+    if stat:
+        station(m)
+    if extra:
+        extra(m)
     if train:
         train3d.build(tip=tip, heading=heading, lights_on=lights_on)
     world_tex(sky(), skyk); sun(SUN, sunk, "#ffedc8", 0.9)
