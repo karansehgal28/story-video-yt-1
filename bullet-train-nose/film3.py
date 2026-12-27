@@ -182,17 +182,41 @@ def homog(a, b, wa, ha):
     S = np.array([[a.W / wa, 0, 0.5 * a.W / wa], [0, a.H / ha, 0.5 * a.H / ha], [0, 0, 1]]); E = np.array([[1, 0, -0.5], [0, 1, -0.5], [0, 0, 1]]); return E @ A @ R @ B @ S
 
 
+LAY = os.environ.get("LAY", T3 + "layers")
+_tk, _tp = {}, {}
+
+
+def tip(id, t): return np.array(moves.T(id, t)[0][1], float)
+
+
+def train_pic(id, n):
+    """One rendered train picture: time, camera, premultiplied colour + alpha, depth, where the train stood."""
+    if n not in _tk.get(id, {}):
+        p = f"{LAY}/{id}/{n:04d}"; e = look.load(p + ".exr"); j = json.load(open(p + ".json")); a = np.clip(e["a"], 0, 1); q = _tk.pop(id, {}); _tk.clear(); _tk[id] = {k: q[k] for k in list(q)[-1:]}
+        _tk[id][n] = (j["t"], Cam(**j["cam"]), np.concatenate([e["rgb"], a[..., None]], -1).astype(f32), np.where(a > 0.4, e["z"], 1e6).astype(f32), tip(id, j["t"]))
+    return _tk[id][n]
+
+
+def train_now(f):
+    """The train at this moment (colour + alpha, depth, camera): rendered pictures from just before and after, their pixels moved in 3D to where it is now."""
+    id = f.s.id; d = f"{LAY}/{id}"
+    if f.strict and not os.path.exists(d + "/done"): raise FileNotFoundError(d)
+    have = sorted(int(x[:4]) for x in os.listdir(d) if x.endswith(".json")) if os.path.isdir(d) else []
+    if not have: return None
+    x = min(max(f.t * FPS, have[0]), have[-1]); a = max(n for n in have if n <= x + 0.02); b = min(n for n in have if n >= x - 0.02)
+    if a >= b or a > x: _, c, C, z, _ = train_pic(id, a); return C, z, c
+    if (id, a, b) not in _tp: A, B = train_pic(id, a), train_pic(id, b); _tp.clear(); _tp[id, a, b] = Keys([A, B], alpha=True, close=4)
+    K = _tp[id, a, b]; q = K.k[0]["cam"]; u = (x / FPS - f.s.t0) / (f.s.t1 - f.s.t0); c = f.s.key_cam(u, int(round(q.W / plan.OV / 2)) * 2, int(round(q.H / plan.OV / 2)) * 2); assert (c.W, c.H) == (q.W, q.H)
+    C, z = K.frame(x / FPS, c, off=tip(id, x / FPS)); return C, np.where(C[..., 3] > 0.4, z, 1e6).astype(f32), c
+
+
 def train_layer(f, v_rel=None):
     """(premultiplied colour + alpha, depth) of the moving train in this frame, or None."""
     id = f.s.id
     if id not in moves.M: return None
-    d = os.environ.get("LAY", T3 + "layers") + "/" + id; n = f.n; p = f"{d}/{n:04d}.exr"
-    if not os.path.exists(p):
-        q = sorted(int(x[:4]) for x in os.listdir(d) if x.endswith(".json")) if os.path.isdir(d) else []
-        if not q: return None
-        n = min(q, key=lambda x: abs(x - f.n)); p = f"{d}/{n:04d}.exr"
-        if f.strict: raise FileNotFoundError(p)
-    e = look.load(p); c = Cam(**json.load(open(p[:-4] + ".json"))["cam"]); a = np.clip(e["a"], 0, 1); C = np.concatenate([e["rgb"], a[..., None]], -1).astype(f32); z = np.where(a > 0.4, e["z"], 1e6).astype(f32); h, w = z.shape
+    q = train_now(f)
+    if q is None: return None
+    C, z, c = q; h, w = z.shape
     dt = 1 / 60.0; A, B = moves.T(id, f.t - dt), moves.T(id, f.t + dt); v = np.subtract(B[0][1], A[0][1]) / (2 * dt); c0, c1 = f.s.pose(f.uu(-dt))[0], f.s.pose(f.uu(dt))[0]; v = v - (c1 - c0) / (2 * dt); r = int(12 * w / 540) | 1
     zs = cv2.erode(z, np.ones((r, r), np.uint8)); zs = np.where(z < 1e5, z, zs); zd = cv2.erode(cv2.resize(zs, (w // 4, h // 4), interpolation=cv2.INTER_NEAREST), np.ones((13, 13), np.uint8)); zs = np.where(zs < 1e5, zs, cv2.resize(zd, (w, h), interpolation=cv2.INTER_NEAREST)); zs = np.where(zs < 1e5, zs, 1e6)
     vx, vy = velocity(c, zs, v, f.trs, 300 * w / 1080); C = _vblur(C, vx, vy, 30); M = homog(f.cam, c, f.W, f.H)

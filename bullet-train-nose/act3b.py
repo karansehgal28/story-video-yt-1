@@ -396,8 +396,16 @@ def steam(f, P, n=5, h=0.16, a=0.5, w=0.012):
 @act("28")
 def s28(f):
     """The train races past the window at full speed; the old man goes on sipping, and nothing in the cup moves."""
-    q, t = f.q, f.t; id = "28"; P = dp(id, 845, 1390, 0.86); z_ = sz(id, P, 205); br = 0.02 * math.sin(t * 2.2)
-    f.card("beard", P + np.array([0, 0, -(5.24 - 2.6) * z_ * 0 + 0]) * 1.0, size=z_, eyes="happy", lid=0.9, mouth="smile", ht=-4 + 1.2 * math.sin(t * 2.2), hl=(-0.62, 1.12 + br), sl="fist", rl=-40, front="l", pl=lambda a, rot, side: cup(a), zf=3.0, contact=False, lift=-0.0) if False else None
+    q, t = f.q, f.t; id = "28"
+
+    def dark(L, z):                                                     # three specks of sky between the trunks draw the eye: close them
+        k = f.k; y0, y1, x0, x1 = (int(v * k) for v in (640, 740, 690, 980)); q = L[y0:y1, x0:x1]; q[cv2.dilate((z[y0:y1, x0:x1] > 300).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = (0.004, 0.006, 0.003); return L, z
+
+    def glass(D, z):                                                    # the pane between us and the train
+        k = f.k; h, w = z.shape; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) / k; s = xx + 0.62 * yy - 26 * f.u; far = cv2.GaussianBlur((z > 1.6).astype(np.float32), (0, 0), 1.0); m = 0
+        for c, wd in ((330, 70), (450, 22), (905, 120), (1065, 30), (1420, 60)): m = m + np.clip((wd - np.abs(s - c)) / 3.0, 0, 1)
+        a = (np.clip(m, 0, 1) * far * 0.15 * np.clip(1.25 - yy / 1500, 0, 1))[..., None]; return D * (1 - a) + a
+    f.under.append(dark); f.back.append(glass)
     f.draw(lambda a: sipper(a, t), 2.2, dp(id, 850, 1385, 0.80), size=sz(id, dp(id, 850, 1385, 0.80), 196), zf=9.0, noshadow=True)
     ride(f, 3.0, size=0.42, mouth="smirk", hr=(1.4, 0.2), sr="open", rr=-80, side=True); steam(f, spot(id, 540, 1120) + [0, 0, 0.02]); f.focus = 1.35; f.dofk = 0.8; f.trs = 0.012
 

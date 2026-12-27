@@ -215,8 +215,8 @@ def _fill_color(L, w, z, far):
 class Keys:
     """Key plates of one shot: list of (time, Cam, colour, depth[, offset])."""
 
-    def __init__(self, items, far=1e6, alpha=False):      # the sky must stay beyond any camera move, or its depth gets lost
-        self.far, self.alpha = far, alpha
+    def __init__(self, items, far=1e6, alpha=False, close=0):      # the sky must stay beyond any camera move, or its depth gets lost
+        self.far, self.alpha, self.close = far, alpha, close       # close: pinholes up to this many pixels wide are shut in see-through layers
         self.k = []
         for it in sorted(items, key=lambda q: q[0]):
             t, cam, C, z = it[:4]
@@ -261,6 +261,9 @@ class Keys:
         zF = zs[0] if len(zs) == 1 else np.minimum(zs[0], zs[1])
         if not self.alpha:
             zF = _fill_depth(zF, self.far)
+        elif self.close:
+            K = np.ones((self.close + 1, self.close + 1), np.uint8); zc = cv2.dilate(cv2.erode(zF, K), K)
+            zF = np.where((zF >= self.far) & (zc < self.far), zc, zF).astype(np.float32)
         zFm = cv2.erode(zF, np.ones((5, 5), np.uint8))
         num = den = None
         for q, w in zip(pair, tw):

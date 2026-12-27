@@ -436,7 +436,7 @@ def s47(f):
     rider(f, 1.5, wr=(BOLT, -78), lean=-8, ht=-6, mouth="smirk", look=0.5, looky=0.4); bird(f, on_nose(0.42), 0.145, flip=True)
     k = q - hit
     if k >= 0:
-        v = min(1.0, k / 0.37); hx, hy, hd = ray("47", 0, 0)[0].project(H); X0, X1, X2 = np.array([float(hx), float(hy)]), np.array([700.0, 60.0]), np.array([-430.0, 330.0]); e_ = (1 - v) ** 2 * X0 + 2 * v * (1 - v) * X1 + v * v * X2; P = dp("47", e_[0], e_[1], 1 / lerp(1 / float(hd), 1 / 2.6, v ** 1.4)); sp = 620 * k + 25
+        v = min(1.0, k / 0.36); hx, hy, hd = ray("47", 0, 0)[0].project(H); X0, X1, X2 = np.array([float(hx), float(hy)]), np.array([700.0, 60.0]), np.array([-800.0, 300.0]); e_ = (1 - v) ** 2 * X0 + 2 * v * (1 - v) * X1 + v * v * X2; P = dp("47", e_[0], e_[1], 1 / lerp(1 / float(hd), 1 / 2.6, v ** 1.4)); sp = 620 * k + 25
         f.draw(lambda a: boss_flying(a, f.t), 2.4, P, size=0.33, tilt=-sp, zf=2.0, noshadow=True); it = []; r = np.random.default_rng(8); fade = 1 - ss(k, 0.26, 0.43)
         for i in range(26):
             v = r.normal(0, 1, 3) * [0.5, 1.5, 1.2] + [-2.6, -0.3, 0.7]; e = (1 - math.exp(-3 * k)) / 3; it.append((H + v * e * 2.2, 0.25 + 1.3 * k ** 0.6 * r.uniform(0.6, 1.2), 0.8 * fade * math.exp(-2.0 * k), i, 40 * i + 90 * k))

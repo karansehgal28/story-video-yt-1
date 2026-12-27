@@ -1,4 +1,5 @@
-"""Moving trains as see-through layers, one picture per frame: trains.py <scale> <spp> shot[:first:last:step] ...  -> layers/<shot>/<frame>.exr
+"""Moving trains as see-through layers: trains.py <scale> <spp> shot[:step | :from:step:from:step ...] ...  -> layers/<shot>/<frame>.exr
+One picture every few frames (and always the last one) is enough: film3 moves its pixels in 3D for the frames in between.
 The scenery is there but the lens doesn't see it: it only throws its shade and its colours on the train."""
 import json, math, os, sys, time
 A = sys.argv; sys.argv = A[:1]; sys.path[:0] = ["/home/claude/jet/train", "/home/claude/jet/world"]
@@ -55,9 +56,10 @@ def main():
     sc, spp = float(A[1]), int(A[2]); last = None
     for a in A[3:]:
         q = a.split(":"); id = q[0]; s = plan.S[id]; n0, n1 = int(math.ceil(s.t0 * FPS - 1e-6)), int(math.ceil(s.t1 * FPS - 1e-6)) - 1
-        f0, f1, st = (n0 + int(q[1]), min(n1, n0 + int(q[2])), int(q[3])) if len(q) > 3 else (n0, n1, 1)
-        os.makedirs(f"{OUT}/{id}", exist_ok=True); todo = [n for n in range(f0, f1 + 1, st) if not os.path.exists(f"{OUT}/{id}/{n:04d}.exr")]
-        if not todo: continue
+        st = [(0, int(q[1]))] if len(q) == 2 else [(int(q[k]), int(q[k + 1])) for k in range(1, len(q) - 1, 2)] or [(0, 1)]                 # shot:step or shot:from:step:from:step ...
+        todo = sorted({n for k, (a0, d) in enumerate(st) for n in range(n0 + a0, (n0 + st[k + 1][0] if k + 1 < len(st) else n1 + 1), d)} | {n1}); os.makedirs(f"{OUT}/{id}", exist_ok=True); every = todo
+        todo = [n for n in todo if not os.path.exists(f"{OUT}/{id}/{n:04d}.exr")]
+        if not todo: json.dump(every, open(f"{OUT}/{id}/done", "w")); continue
         k = (KIND[id], *moves.M[id][0:1], *moves.M[id][3:5])
         if k != last:
             stage(KIND[id]); root = train(moves.M[id][0], moves.M[id][3], moves.M[id][4]); last = k
@@ -67,6 +69,7 @@ def main():
             cycles(c.W, c.H, spp, bounces=4, diffuse=2, glossy=3, trans=1); bpy.context.scene.cycles.adaptive_threshold = 0.06
             o = set_cam(c.key()); o.data.clip_end = 3000; o.data.clip_start = 0.05; p = f"{OUT}/{id}/{n:04d}.exr"; a0 = time.time(); plate(p + ".part", transparent=True); os.replace(p + ".part", p); json.dump(dict(t=t, cam=c.key()), open(p[:-4] + ".json", "w"))
             print("LAY", id, n, round(time.time() - a0, 2), flush=True)
+        json.dump(every, open(f"{OUT}/{id}/done", "w"))
 
 
 main()
