@@ -43,3 +43,7 @@ Folders that are not in git (`plates/`, `layers/`, `frames/`, `tex/`, `pv/`) are
 - Between two cars the moved pixels leave a slit nobody rendered; `film3.gangway` shuts it with dark instead of showing the trees behind.
 - The boss frowns by default: give him `browA=0.0` whenever he is happy. A hand behind the ear is `hr=(1.55, 0.40), rr=-118`.
 - The first pull on the wrench already starts in the last picture (`act3.s47`), so the replay has no jump.
+- Flowers close to the lens show their facets: focus farther away with a stronger blur (`f.focus = 22; f.dofk = 1.3`, picture 39).
+- White paint takes on the colour of the ground next to it: `act3b.white` brings it back, `fill` lifts the shade, `vivid` gives a passing train its colours.
+- Check who is where before drawing a crowd: nobody can ride the train and stand at the other end of the tunnel in the same second.
+- A test frame needs every plate of its picture, otherwise the uncovered edge is black.
