@@ -89,7 +89,17 @@ L = st.L.astype(np.float32)
 
 # ------------------------------------------------------------------ air
 warm, cool = c3((1.00, 0.93, 0.80)), c3((0.60, 0.76, 0.94))
-zh = cv2.erode(zc, np.ones((3, 3))); sky = zh > 5.9e4
+# outlines against the open sky take the depth of the nearest neighbour, all others their own depth
+k3 = np.ones((3, 3), np.uint8)
+zh = np.where(cv2.dilate((zc > 5.9e4).astype(np.uint8), k3) > 0, cv2.erode(zc, k3), zc); sky = zh > 5.9e4
+T, A = np.ones((H, W, 1), np.float32), np.zeros((H, W, 3), np.float32)      # what is left of the view, and the light of the mist
+
+
+def veil(q, col):
+    global T, A
+    T = T * (1 - q); A = A * (1 - q) + col * q
+
+
 R = cam.rays(); rn = np.linalg.norm(R, axis=-1); d = zh * rn
 hole = np.clip((P[..., 1] - 0.95) / 1.2, 0, 1) * (np.abs(P[..., 0]) < 3.6) * (P[..., 2] < 7.1) * (zc < 200)
 cs = np.clip((R @ (-sun).astype(np.float32)) / rn, -1, 1)
@@ -99,7 +109,7 @@ f1 = 1 - np.exp(-np.maximum(0, d - (60 if name == "wide" else 9)) / D1)
 f1 = np.where(sky, 0, np.minimum(f1, np.where(d > 5000, 0.58, 0.80) if name == "wide" else 0.55)) * (1 - 0.94 * hole)
 f1 = f1[..., None]
 amp = dict(wide=0.80, nose=0.72, exit=0.60, ear=0.42)[name]
-L = L * (1 - f1) + tint * amp * f1
+veil(f1, tint * amp)
 if name == "wide":
     # mist lying in the valley and between the ranges, in banks at different distances
     el = np.degrees(np.arcsin(np.clip(R[..., 2] / rn, -1, 1)))
@@ -108,10 +118,14 @@ if name == "wide":
         b = np.exp(-(((el - e0 - lift) / np.where(el > e0 + lift, wd_ * 0.85, wd_ * 1.5)) ** 2)) * np.clip(0.16 + 1.25 * n, 0, 1) ** 1.3
         m = np.clip((d - D_) / (0.10 * D_), 0, 1); q = np.clip(a_ * b, 0, 0.92) * m
         q = (q * (~sky if D_ < 5000 else np.where(el < e0 + 1.5, 1, 0)))[..., None]
-        L = L * (1 - q) + c3((1.0, 0.965, 0.91)) * 0.92 * q
+        veil(q, c3((1.0, 0.965, 0.91)) * 0.92)
 else:
     hz = np.exp(-np.maximum(0, P[..., 2] - 4) / 14.0) * np.clip((d - 26) / 60, 0, 1) * (0.25 + 0.9 * noise(3, 9, 12))
-    q = (np.where(sky, 0, hz) * 0.30 * (1 - hole))[..., None]; L = L * (1 - q) + c3((1.0, 0.96, 0.86)) * 0.80 * q
+    q = (np.where(sky, 0, hz) * 0.30 * (1 - hole))[..., None]; veil(q, c3((1.0, 0.96, 0.86)) * 0.80)
+# soften the mist along outlines, so treetops keep clean edges in front of the hazy hills
+rim = (cv2.dilate(zh, k3) > 1.12 * cv2.erode(zh, k3))[..., None]
+T = np.where(rim, cv2.GaussianBlur(T, (0, 0), 0.8).reshape(H, W, 1), T); A = np.where(rim, cv2.GaussianBlur(A, (0, 0), 0.8), A)
+L = (L * T + A).astype(np.float32)
 
 # sun shafts slanting through the trees
 if name in ("nose", "exit", "ear"):
