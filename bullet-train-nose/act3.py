@@ -433,7 +433,8 @@ def s47(f):
     """Same view as the first picture: the wall is whole, and then it isn't."""
     q = f.q; hit = 0.26; H = np.array([5.1, -0.70, 2.42])
     if q >= hit: f.usez = "47h"
-    rider(f, 1.5, wr=(BOLT, -78), lean=-8, ht=-6, mouth="smirk", look=0.5, looky=0.4); bird(f, on_nose(0.42), 0.145, flip=True)
+    e = f.t - plan.END; w = ss(e, -0.30, 0.16)                        # the first pull of picture 01 already starts here, so the film runs on into its first frame
+    rider(f, 1.5, wr=(BOLT, lerp(-78, -30, w)), lean=lerp(-8, 13, w), ht=lerp(-6, 7, w), mouth="smirk", lid=0.20, lid2=0.16, browA=0.4, look=0.5, looky=0.4); bird(f, on_nose(0.42) + [0, 0, 0.05 * abs(math.sin(e * 9)) * w], 0.145, flip=True, tilt=4 * math.sin(e * 9) * w)
     k = q - hit
     if k >= 0:
         v = min(1.0, k / 0.36); hx, hy, hd = ray("47", 0, 0)[0].project(H); X0, X1, X2 = np.array([float(hx), float(hy)]), np.array([700.0, 60.0]), np.array([-800.0, 300.0]); e_ = (1 - v) ** 2 * X0 + 2 * v * (1 - v) * X1 + v * v * X2; P = dp("47", e_[0], e_[1], 1 / lerp(1 / float(hd), 1 / 2.6, v ** 1.4)); sp = 620 * k + 25

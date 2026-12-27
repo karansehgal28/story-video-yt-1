@@ -147,7 +147,7 @@ def streaks(f, P, V, n, seed, t0, life, w=0.05, L=0.05, col="#fff3da", a=0.8, sp
     def fn(D, z):
         l = X.Lay(f.cam); x, y, d, v = X.vis(f.cam, z, A, 0.2); x0, y0, d0 = f.cam.project(B)
         for i in range(n):
-            if ok0[i] and v[i] and d0[i] > 0.3: u = ag[i] / life; l.c.drawLine(float(x0[i]), float(y0[i]), float(x[i]), float(y[i]), X.paint(X.rgb(col), a * math.sin(math.pi * u) ** 0.6, max(1.0, w * f.cam.fpx / d[i])))
+            if ok0[i] and v[i] and d0[i] > 0.3: u = ag[i] / life; l.c.drawLine(float(x0[i]), float(y0[i]), float(x[i]), float(y[i]), X.paint(X.rgb(col), a * math.sin(math.pi * u) ** 0.6 * min(1.0, max(0.0, (d[i] - 0.5) / 1.5)), min(9.0 * f.k, max(1.0, w * f.cam.fpx / d[i]))))        # one right in front of the lens must not become a plank
         rgb, a_ = l.arr(); return X.alpha_over(D, rgb, a_)
     f.front.append(fn)
 

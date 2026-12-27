@@ -623,7 +623,7 @@ def _muffs_above(a, n, p, cols, dr):
 # ------------------------------------------------------------------ BOOM
 @act("42")
 def s42(f):
-    q, t = f.q, f.t; u = q / f.d; fr = lerp(6, 46, u ** 1.1); FX.blast(f, pos=(0.0, 52.0, 3.0), rot=0.0, length=fr + 3, front=fr, radius=1.7, spread=0.012, billow=1.1, speed=40.0, dens=1.9, heat=22.0, glow=1.3, ground=-0.2, jag=0.9, n=44)
+    q, t = f.q, f.t; u = q / f.d; fr = lerp(6, 44.4, u ** 1.1); FX.blast(f, pos=(0.0, 52.0, 3.0), rot=0.0, length=fr + 3, front=fr, radius=1.7, spread=0.012, billow=1.1, speed=40.0, dens=1.9, heat=22.0, glow=1.3, ground=-0.2, jag=0.9, n=44)
     y = 50.5 - fr; f.draw(lambda a: angry_front(a, t), 0.0, (0.0, y - 0.6, 3.0), size=1.05, zf=9.0, noshadow=True); FX.streaks(f, (0, y - 2, 3.0), (0, -60, 0), 44, 3, f.s.t0 - 0.3, 0.30, w=0.03, L=0.05, sp=2.5, box=np.array([2.6, 8, 2.6]), a=0.85, col="#ffe9b0"); f.shake = 0.25 + 0.9 * u ** 2; f.fires = [([(0, y, 3)], (1.0, 0.42, 0.10), 40.0, 2.0)]; f.evb = -0.10; f.focus = 20; f.dofk = 0.0
 
 

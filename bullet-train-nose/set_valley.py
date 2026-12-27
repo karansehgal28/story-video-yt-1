@@ -101,7 +101,7 @@ def fuji_mat():
 
 
 # ------------------------------------------------------------------ sky
-def sky(path="/home/claude/jet/train/tex/day4.hdr", W=4096, H=2048, seed=23):
+def sky(path="/home/claude/jet/train/tex/day5.hdr", W=4096, H=2048, seed=23):
     if os.path.exists(path):
         return path
     r = np.random.default_rng(seed)
@@ -114,13 +114,15 @@ def sky(path="/home/claude/jet/train/tex/day4.hdr", W=4096, H=2048, seed=23):
     im = np.stack([np.interp(up, [q[0] for q in st], [q[1][c] for q in st]) for c in range(3)], -1).astype(np.float32)
     im += np.exp((cs - 1) * 7)[..., None] * L("#ffdca0", 0.55) + np.exp((cs - 1) * 90)[..., None] * L("#fff0c8", 2.5)
 
-    def noise(X, Y, f, k=64):
-        G = np.pad(r.random((k, k)).astype(np.float32), ((0, 2), (0, 2)), mode="wrap")
+    def noise(X, Y, f, k=64, again=False):
+        if not again: noise.G = np.pad(r.random((k, k)).astype(np.float32), ((0, 2), (0, 2)), mode="wrap")
+        G = noise.G
         return cv2.remap(G, ((X * f) % k).astype(np.float32), ((Y * f) % k).astype(np.float32), cv2.INTER_CUBIC)
     # heaped clouds sitting low, wisps higher up
     n = np.zeros((H, W), np.float32); a, f = 0.5, 5.0
+    wr = np.clip((AZ - math.pi + 0.7) / 0.7, 0, 1); wr = wr * wr * (3 - 2 * wr)           # the right end of the panorama turns into its left end: no seam behind the camera
     for o in range(7):
-        n += a * noise((AZ + 4) * 0.62, (EL + 2) * 1.55, f); a *= 0.53; f *= 2.05
+        q = noise((AZ + 4) * 0.62, (EL + 2) * 1.55, f); n += a * (q * (1 - wr) + wr * noise((AZ - 2 * math.pi + 4) * 0.62, (EL + 2) * 1.55, f, again=True)); a *= 0.53; f *= 2.05
     base = np.exp(-((up - 0.17) / 0.13) ** 2)
     m = np.clip((n - 0.625 + 0.16 * base) / 0.075, 0, 1); m = m * m * (3 - 2 * m)
     dn = np.zeros_like(n); sh = 16; dn[sh:] = n[:-sh]                                   # what sits above a point shades it
