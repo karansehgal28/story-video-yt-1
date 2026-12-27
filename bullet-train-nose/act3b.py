@@ -369,8 +369,21 @@ def _cone(a, p, h, g, nz):
 def s23a(f):
     q, t = f.q, f.t
     for i, (n, x, y, r) in enumerate((("boss", 640, 1130, 58), ("bun", 800, 1150, 56), ("laugher", 960, 1180, 66))):
-        P = spot("23a", x, y); f.card(n, P, size=sz("23a", P, r), lift=0.05 * abs(math.sin(t * 10 + i)), ht=5 * math.sin(t * 12 + i), **(dict(mouth="yell", open=0.5 + 0.3 * math.sin(t * 20), eyes="happy", hl=(-0.6, 2.1), hr=(1.7, 0.9), sr="point", rr=-20) if n == "boss" else dict(eyes="happy", mouth="grin") if n == "bun" else {}))
-    FX.leaves(f, (-2.6, -127, 0.6), (0.5, 9.0, 0.6), f.s.t0, 40, 3, sp=1.6, up=1.0, size=0.07, box=1.5, loop=0.8); f.shake = 0.25; f.focus = 9.0; f.dofk = 0.5; f.trs = 0.014
+        P = spot("23a", x, y); f.card(n, P, size=sz("23a", P, r), lift=0.05 * abs(math.sin(t * 10 + i)), ht=5 * math.sin(t * 12 + i), **(dict(mouth="yell", open=0.5 + 0.3 * math.sin(t * 20), eyes="happy", browA=0.0, hl=(-0.6, 2.1), hr=(1.7, 0.9), sr="point", rr=-20) if n == "boss" else dict(eyes="happy", mouth="grin") if n == "bun" else {}))
+    FX.leaves(f, (-2.6, -127, 0.6), (0.5, 9.0, 0.6), f.s.t0, 40, 3, sp=1.6, up=1.0, size=0.07, box=1.5, loop=0.8); f.shake = 0.25; f.focus = 9.0; f.dofk = 0.5; f.trs = 0.014; f.front.append(tail_lights(f, moves.T("23a", t)[0][1][1] - moves.LONG))
+
+
+def tail_lights(f, y0):
+    """The nose we see is the back end of a train that leaves: its lamps are red. y0: its tip."""
+    P = np.array([(k * (x if k < 0 else x - 0.05), y0 + s, z if k < 0 else z + 0.02) for s, x, z in ((5.35, 0.875, 2.115), (5.95, 0.928, 2.222)) for k in (-1, 1)]); W_ = (1.0, 0.45, 1.0, 0.45)        # the far pair is seen from the side
+    def fn(D, z):
+        x, y, d, v = X.vis(f.cam, z, P, 0.45); l = X.Lay(f.cam); on_ = [i for i in range(len(P)) if v[i] > 0.4]
+        for i in on_:
+            r = 0.17 * f.cam.fpx / float(d[i]); w = r * W_[i]; l.c.drawOval(skia.Rect.MakeXYWH(float(x[i]) - w, float(y[i]) - 0.72 * r, 2 * w, 1.44 * r), X.paint(X.rgb("#e81d14"), 1)); l.c.drawOval(skia.Rect.MakeXYWH(float(x[i]) - 0.5 * w, float(y[i]) - 0.36 * r, w, 0.72 * r), X.paint(X.rgb("#ff8a70"), 1))
+        rgb, a_ = l.arr(); D = X.alpha_over(D, rgb, a_)
+        for i in on_: D = X.screen(D, X.flash(f.cam, P[i], 0.75, (1.0, 0.10, 0.05), 0.8))
+        return D
+    return fn
 
 
 # ------------------------------------------------------------------ inside the train
