@@ -1,0 +1,19 @@
+"""Test pictures: still4.py <width> <out.jpg> <cols> shot:u ..."""
+import sys, os, time; A = sys.argv; sys.argv = A[:1]; os.environ.setdefault("NUMBA_NUM_THREADS", os.environ.get("TH", "2")); sys.path.insert(0, "/home/claude/jet/car")
+import cv2, numpy as np
+cv2.setNumThreads(int(os.environ.get("TH", "2")))
+import film4 as M, act4, plan
+try:
+    import act4b
+except ImportError: pass
+w = int(A[1]); h = w * 16 // 9 // 2 * 2; I = []
+for a in A[4:]:
+    i, u = (a.split(":") + ["0.5"])[:2]; s = plan.S[i]; t = s.t0 + float(u) * (s.t1 - s.t0); t0 = time.time()
+    f = M.F(s, t, w, h)
+    try: D = M.frame(f, act4.ACT[i])
+    except Exception as e:
+        import traceback; traceback.print_exc(); D = np.zeros((h, w, 3))
+    D = (np.clip(D, 0, 1)[..., ::-1] * 255).astype(np.uint8).copy(); cv2.putText(D, a, (8, 26), 0, .75, (0, 0, 0), 4); cv2.putText(D, a, (8, 26), 0, .75, (255, 255, 255), 2); I.append(D); print(a, round(time.time() - t0, 2), flush=True)
+c = int(A[3])
+while len(I) % c: I.append(np.zeros_like(I[0]))
+cv2.imwrite(A[2], np.vstack([np.hstack(I[k:k + c]) for k in range(0, len(I), c)]), [cv2.IMWRITE_JPEG_QUALITY, 90])
