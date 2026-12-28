@@ -58,5 +58,8 @@ Folders that are not in git (`plates/`, `layers/`, `frames/`, `tex/`, `pv/`, the
 - The hidden wall that gives the white car something dark to mirror (`cars4.py`) has to follow the road; where it crossed the bend the car went black.
 - People behind glass have to be placed picture by picture, and a prop that carries a joke (the poodle's single salad leaf) must be in full view while
   its word is spoken: check a frame at the time of that word.
+- A body that sinks over standing wheels pushes the tyres through the fenders. `cars4.tuck` lets the tyres exist only inside the wheel arches.
+  `PATCH=1 cars4.py ...` renders just the fenders again; `film4.patched` lays them over the first pictures.
+- Whoever drives past the lens would come back upside down at the edge: `film4.frame` drops everybody behind the lens.
 - Marks and light trails on the road are only drawn for points in front of the lens, and never over a car (colour and alpha both masked).
 - Frame workers hand freed memory back after every frame (`malloc_trim`); without it one worker grew from 1.5 to 6.6 GB and was stopped by the system.

@@ -197,13 +197,22 @@ def through_glass(z):
     n = max(3, int(round(9 * z.shape[1] / 1200)) | 1); K = np.ones((n, n), np.uint8); return cv2.erode(cv2.dilate(z, K), K)
 
 
+def patched(p, e):
+    """The front fenders of the sunken car, rendered once more with the tyres tucked under them (cars4.py with PATCH=1), go over the first picture."""
+    if os.path.exists(p + ".patch.json"):
+        x0, y0, x1, y1 = json.load(open(p + ".patch.json")); q = look.load(p + ".patch.exr"); h, w = y1 - y0, x1 - x0; assert q["rgb"].shape[:2] == (h, w), (p, q["rgb"].shape, h, w)
+        m = np.minimum(np.minimum(np.arange(h), np.arange(h)[::-1])[:, None], np.minimum(np.arange(w), np.arange(w)[::-1])[None]); m = np.clip((m + .5) / 8, 0, 1).astype(f32); b = np.s_[y0:y1, x0:x1]
+        e["rgb"][b] = e["rgb"][b] * (1 - m[..., None]) + q["rgb"] * m[..., None]; e["a"][b] = e["a"][b] * (1 - m) + q["a"] * m; e["z"][b] = np.where(m > .5, q["z"], e["z"][b])
+    return e
+
+
 def layer(id, k):
     if (id, k) not in _lk:
         d = f"{LAY}/{id}_{k}"; it = []
         if PV and not os.path.exists(d + "/done"): d = f"{LAY}_s/{id}_{k}"
         if not PV and not os.path.exists(d + "/done"): raise FileNotFoundError(d)
-        for n in sorted(x[:-5] for x in os.listdir(d) if x.endswith(".json")) if os.path.isdir(d) else []:
-            j = json.load(open(f"{d}/{n}.json")); e = look.load(f"{d}/{n}.exr"); a = np.clip(e["a"], 0, 1); it.append((j["u"], Cam(**j["cam"]), np.concatenate([e["rgb"], a[..., None]], -1).astype(f32), np.where(a > .4, through_glass(np.where(a > .4, e["z"], 0).astype(f32)), 1e6).astype(f32)))
+        for n in sorted(x[:-5] for x in os.listdir(d) if x.endswith(".json") and ".patch" not in x) if os.path.isdir(d) else []:
+            j = json.load(open(f"{d}/{n}.json")); e = patched(f"{d}/{n}", look.load(f"{d}/{n}.exr")); a = np.clip(e["a"], 0, 1); it.append((j["u"], Cam(**j["cam"]), np.concatenate([e["rgb"], a[..., None]], -1).astype(f32), np.where(a > .4, through_glass(np.where(a > .4, e["z"], 0).astype(f32)), 1e6).astype(f32)))
         while len(_lk) >= 2 * int(os.environ.get("KEEP", "2")): _lk.pop(next(iter(_lk)))
         _lk[id, k] = Keys(it, alpha=True, close=4) if it else None
     return _lk[id, k]

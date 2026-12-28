@@ -8,7 +8,7 @@ for s in list(plan.ORDER)+[plan.X50]:
 by={}
 for k,(a,b) in miss.items(): by[a]=by.get(a,0)+b
 L=[f"{s}_{k}" for s,c in motion.M.items() for k in c]; ld=[q for q in L if os.path.exists(f"layers/{q}/done")]
-nl=sum(motion.KEY[q.split("_")[0]][0] for q in L); dl=sum(len(glob.glob(f"layers/{q}/*.json")) for q in L)
+nl=sum(motion.KEY[q.split("_")[0]][0] for q in L); dl=sum(len([x for x in glob.glob(f"layers/{q}/*.json") if ".patch" not in x]) for q in L)
 fr=len(glob.glob("frames/*.png"))
 rd=[s.id for s in plan.ORDER if s.id not in miss and not (s.id=="50" and "50h" in miss) and all(f"{s.id}_{k}" in ld for k in motion.M.get(s.id,()))]
 print(time.strftime("%H:%M:%S"),"plates missing",sum(by.values()),by,"| layer pictures",dl,"/",nl,"| frames",fr,"| ready",len(rd),rd)
