@@ -39,6 +39,11 @@ def seated(p, knees=((1.02, 2.30), (1.30, 2.62)), feet=((1.62, 3.12), (1.92, 3.4
     return paint
 
 
+def carcam(f, k):
+    """This frame's camera in a moving car's own frame."""
+    c, m = f.car(k), f.cam; return M.Cam(motion.local(c, m.loc), motion.local(c, m.target), m.lens, m.W, m.H, m.roll)
+
+
 def spin(f, speed=2300.0, blur=150): f.fanang = speed * f.t; f.fanblur = blur
 
 
@@ -50,14 +55,14 @@ def rush(f, n=16, a=.5, seed=1, y=(200, 1700), back_=False):
 def smoke(f, items, c=(.97, .96, .95), d=(.62, .62, .66)): FX.puff(f, items, c, d)
 
 
-def tyre_smoke(f, k, wheels, t0, amt=1.0, n=16, seed=3, size=(.12, .75), back_=(0, -1, 0)):
+def tyre_smoke(f, k, wheels, t0, amt=1.0, n=16, seed=3, size=(.12, .75), dur=.75):
     """Smoke rolling off locked wheels of a moving car."""
     q = f.t - t0
     if q <= 0: return
     r = np.random.default_rng(seed); it = []
     for wi, W_ in enumerate(wheels):
         for i in range(n):
-            b = (i + r.random()) / n * .75; age = (q - b)
+            b = (i + r.random()) / n * dur; age = (q - b)
             if age <= 0 or age > .8: continue
             c = [z for z in motion.cars(f.s.id, f.t - age) if z["k"] == k][0]; P = motion.world(c, np.array(W_, float)); u = age / .8; it.append((P + np.array([r.normal(0, .16), r.normal(0, .16), .12 + .55 * u + .1 * r.random()]), lerp(size[0], size[1], u ** .7) * r.uniform(.7, 1.3), amt * .62 * (1 - u) ** 1.1 * min(1, age * 14), i + 7 * wi, r.uniform(0, 360) + 90 * age))
     smoke(f, it)
@@ -78,7 +83,7 @@ def s27(f):
 def s28(f):
     """Go! The fan roars, and a pair of trousers leaves."""
     q = f.q; go = .34; k = ss(q, go, go + .10); r = ss(q, .46, .56); f.fanang = 300 * q + 2600 * max(0, q - go) ** 2 * 6 if q < go + .3 else 300 * q + 1400 + 2600 * (q - go - .3); f.fanblur = lerp(5, 170, k)
-    pos = np.array([-1.35, -6.1, 0]); lift = lerp(-.62, 1.4, ss(q, go - .06, go + .06)); kw = dict(legfn=C5.heart_shorts) if r > .3 else {}
+    pos = np.array([-1.10, -6.1, 0]); lift = lerp(-.62, 1.4, ss(q, go - .06, go + .06)); kw = dict(legfn=C5.heart_shorts) if r > .3 else {}
     f.card("beard", pos, zf=.5, hr=(1.15, lift), sr="fist", rr=-60, pr=lambda a, rot, sd: C5.flag(a, f.t, lerp(-80, 20, ss(q, go - .06, go + .06)) + 10 * math.sin(40 * q) * k), hl=(-1.0, 2.4) if r < .3 else (-.30, 3.35), sl="open", lid=.3 if r < .3 else 0.0, mouth="flat" if r < .3 else "o", open=.8, lean=-9 * k + 2 * math.sin(45 * q) * k, ht=-7 * k, **kw)
     if r > .05:
         u = q - .46; P = pos + [.05 - .5 * u, -.35 - 5.2 * u, .55 + 2.1 * u - 1.0 * u * u]; f.draw(lambda a: C5.trousers(a, f.t), 0.0, P, size=.30, tilt=-150 * u, zf=.4, noshadow=True)
@@ -87,12 +92,15 @@ def s28(f):
 
 
 # ------------------------------------------------------------------ on the road
+_sp29 = X.Sparks([(1.16, 2.0, 380, lambda t: (-1.0, .95, .035), (-.10, -1, .12), .13, 9.0), (1.16, 2.0, 520, lambda t: (-1.0, -.05, .035), (-.10, -1, .13), .15, 9.0)], seed=9, life=(.10, .38))
+
+
 @act("29")
 def s29(f):
     """It goes down, slowly and all by itself."""
-    q = f.q; k = ss(q, .30, 1.35); spin(f); hero_in(f, mouth="smirk" if q < .55 else "o", open=.2, lid=.35 if q < .55 else .1, eyes="drop" if q < .7 else "wide", look=-.2, looky=.2 + .8 * k, ht=8 * k, lean=3 * k); dog_in(f, eye="drop" if q < .6 else "wide", m="smile" if q < .6 else "o", v=.3, lk=-.5, ears=.35 - .7 * k)
-    for i, y in enumerate((1.75, .9, .05, -.8, -1.6)):                      # little arrows of air pressing it down
-        u = (q * 1.5 + .19 * i) % 1.0; P = f.incar("w", (-.75, y, 1.72 - .50 * u + (.25 if abs(y) > 1.2 else .45)), sink=False); x, yy, d = px(f, P); s = .11 * f.cam.fpx / d / f.k; al = k * math.sin(math.pi * u); f.front.append(ink_lines(f, [([(x, yy - 1.1 * s), (x, yy + .7 * s)], .34 * s, "#ffffff", al * .9), ([(x - .55 * s, yy + .15 * s), (x, yy + .8 * s), (x + .55 * s, yy + .15 * s)], .34 * s, "#ffffff", al * .9)]))
+    q = f.q; k = ss(q, .30, 1.35); spin(f); hero_in(f, at=(0, .10, .125), size=SW * .95, mouth="smirk" if q < .55 else "o", open=.35, lid=.35 if q < .55 else .1, eyes="drop" if q < .7 else "wide", look=-.2, looky=.2 + .8 * k, ht=8 * k, lean=3 * k); dog_in(f, at=(.30, -.58, .965), eye="drop" if q < .6 else "wide", m="smile" if q < .6 else "o", v=.3, lk=-.5, ears=.35 - .7 * k)
+    f.front.append(lambda D, z: X.screen(D, _sp29.draw(carcam(f, "w"), z, q, w=.010), .9, 12, (1, .70, .34)))             # so low that it scrapes the road
+    f.shake = .35 * ss(q, 1.15, 1.35)
     rush(f, 12, .35, 3); f.focus = 4.7; f.dofk = .5
 
 
@@ -130,7 +138,7 @@ def s31(f):
 @act("32")
 def s32(f):
     """Here comes the boss, in the best mood of his life."""
-    q = f.q; spin(f); g = ss(q, .55, .75); hero_in(f, look=.5 * g, mouth="flat", lid=.35); dog_in(f, m="chew", lk=.7 * g, eye="drop")
+    q = f.q; spin(f); g = ss(q, .55, .75); hero_in(f, at=(-.11, .10, .115), size=SW * .95, look=.5 * g, mouth="flat", lid=.35); dog_in(f, at=(.225, -.08, .92), m="chew", lk=.7 * g, eye="drop")
     boss_in(f, eyes="happy", mouth="grin" if q < .9 else "yell", open=.4 + .3 * math.sin(26 * q), browA=0.0, look=-.9, ht=-6 + 5 * math.sin(13 * q), lean=-4, hl=(-1.55, .55 + .25 * math.sin(16 * q)), sl="point", rl=175, hat=1 + .10 * abs(math.sin(13 * q)), mo=1.0)
     rush(f, 12, .35, 5); f.shake = .08; f.focus = 7.3; f.dofk = .5
 
@@ -146,7 +154,7 @@ def s33(f):
 @act("34")
 def s34(f):
     """And gone he is, laughing."""
-    v = loud(f.t); q = f.q; spin(f); u = q / f.d; hero_in(f, look=.7, mouth="flat", lid=.42, ht=3); dog_in(f, m="sad" if u > .3 else "smile", eye="drop", lid=.4, lk=.6)
+    v = loud(f.t); q = f.q; spin(f); u = q / f.d; hero_in(f, at=(-.11, .10, .115), size=SW * .95, look=.7, mouth="flat", lid=.42, ht=3); dog_in(f, at=(.225, -.08, .92), m="sad" if u > .3 else "smile", eye="drop", lid=.4, lk=.6)
     boss_in(f, eyes="happy", mouth="yell", open=.35 + .65 * v, browA=0.0, look=-.7, lean=-6, ht=-9 + 5 * math.sin(18 * q), hl=(-1.35, -.10 + .35 * math.sin(24 * q)), sl="fist", hr=(.70, 2.3), hat=1 + .22 * v, mo=1.5)
     rush(f, 16, .45, 7); f.shake = .15 + .3 * v; f.focus = 8.0; f.dofk = .5
 
@@ -197,7 +205,7 @@ def s36(f):
 @act("37")
 def s37(f):
     """Pressed onto the road, ears and all."""
-    q = f.q; k = ss(q, .10, .28); spin(f); hero_in(f, mouth="grin", lid=.25, look=.3, sq=.05 * k, ht=2); dog_in(f, ears=-k, m="o" if k > .5 else "smile", eye="wide" if k > .5 else "drop", v=.2, lk=0)
+    q = f.q; k = ss(q, .10, .28); spin(f); hero_in(f, at=(-.12, .40, .335), size=SW * .78, mouth="grin", lid=.25, look=.3, sq=.05 * k, ht=2); dog_in(f, at=(.63, -.40, 1.02), size=.148, ears=-k, m="o" if k > .5 else "smile", eye="wide" if k > .5 else "drop", v=.2, lk=0)
     for i, (x, y) in enumerate(((.8, 1.7), (.0, 1.2), (.95, .3), (.95, -.9), (-.8, 1.5))):
         u = (q * 2.1 + .21 * i) % 1.0; P = f.incar("w", (x, y, 1.75 - .62 * u), sink=False); a_, b_, d = px(f, P); s = .13 * f.cam.fpx / d / f.k; al = k * math.sin(math.pi * u); f.front.append(ink_lines(f, [([(a_, b_ - 1.2 * s), (a_, b_ + .7 * s)], .34 * s, "#ffffff", al * .9), ([(a_ - .55 * s, b_ + .15 * s), (a_, b_ + .8 * s), (a_ + .55 * s, b_ + .15 * s)], .34 * s, "#ffffff", al * .9)]))
     FX.streaks(f, f.incar("w", (0, 2.7, .10)), (0, -7, 0), 26, 8, f.s.t0 - 1, .35, .014, .06, "#8fdcff", .85, .3, (.9, .3, .05)); f.shake = .5 * pulse(q, .22, .06); rush(f, 12, .4, 8); f.focus = 5.0; f.dofk = .5
@@ -287,7 +295,7 @@ def s41(f):
     q = f.q; gone, off = ss(q, .28, .37), ss(q, .33, .46); P = f.incar("r", (0, -2.22, 1.66))
     if gone < 1: f.draw(lambda a: C5.wind_grip(a, f.t, 0, 1 - gone), 0.0, P + np.array([0, 0, .8 * gone]), size=.335, zf=1.2, noshadow=True)
     if off > 0: f.draw(lambda a: C5.wind_wave(a, f.t, off, 20 * math.sin(2 * math.pi * 2.6 * (q - .3))), 1.2, P + np.array([.10, 0, .34 + .10 * off + .16 * max(0, q - .5)]), size=.225, zf=1.4, noshadow=True)
-    boss_in(f, eyes="happy" if q < .4 else "drop", lid=.2, look=.2, mouth="grin", browA=0, ht=-6 * ss(q, .1, .25) + 4); tyre_smoke(f, "r", ((-.85, -1.35, 0), (.85, -1.35, 0), (-.85, 1.38, 0), (.85, 1.38, 0)), f.s.t0 + .10, 1.0, 14); f.shake = .5 * ss(q, .08, .2); f.focus = 5.4; f.dofk = .5
+    boss_in(f, eyes="happy" if q < .4 else "drop", lid=.2, look=.2, mouth="grin", browA=0, ht=-6 * ss(q, .1, .25) + 4); tyre_smoke(f, "r", ((-.85, -1.35, 0), (.85, -1.35, 0), (-.85, 1.38, 0), (.85, 1.38, 0)), f.s.t0 + .10, 1.0, 21, dur=1.1); f.shake = .5 * ss(q, .08, .2); f.focus = 5.4; f.dofk = .5
 
 
 # ------------------------------------------------------------------ the corner
@@ -303,14 +311,14 @@ def rails(f, o, y0, y1, k, gauge=.74, step=1.05):
             c.drawPath(poly(list(zip(map(float, x), map(float, yy)))), X.paint(X.rgb("#9fdcff"), .55))
         for s in (-1, 1):
             P = np.array([[*road(y, o + s * gauge)[:2], .05] for y in np.linspace(y0, e, 90)]); x, yy, d = f.cam.project(P); v = (d > .5).astype(f32); w = f.cam.fpx / np.maximum(d, .5); pt = np.stack([x, yy], 1); X.ribbon(c, pt, .17 * w, X.rgb("#2f7fb8"), .75 * v, blend=skia.BlendMode.kSrcOver); X.ribbon(c, pt, .10 * w, X.rgb("#f2fcff"), .98 * v, blend=skia.BlendMode.kSrcOver)
-        rgb, a = l.arr(); return X.alpha_over(D, rgb, a * cv2.GaussianBlur((f.P[..., 2] < .13).astype(f32), (0, 0), .7 * f.k))
+        rgb, a = l.arr(); m = cv2.GaussianBlur((M.fast.world_of(f.cam, z)[..., 2] < .13).astype(f32), (0, 0), .7 * f.k); return X.alpha_over(D, rgb * m[..., None], a * m)     # on the road only, never over a car
     f.back.append(fn)
 
 
 @act("42")
 def s42(f):
     """Round the bend as if on rails."""
-    q = f.q; spin(f); hero_in(f, mouth="smirk", lid=.4, look=.4); dog_in(f, m="smile", eye="happy", ears=.8); rails(f, -1.55, 240, 292, out(q, .02, .55)); FX.leaves(f, f.incar("w", (0, -2.6, .3)), f.incar("w", (0, -5, 0)) - f.incar("w", (0, 0, 0)), f.s.t0 - .4, 44, 7, 1.2, 1.2, .07, .7, 1.2, 1.0, .5, loop=.7); rush(f, 12, .35, 12); f.focus = 9.0; f.dofk = .4
+    q = f.q; spin(f); hero_in(f, at=(-.11, .10, .115), size=SW * .95, mouth="smirk", lid=.4, look=.4); dog_in(f, at=(.25, -.08, .92), m="smile", eye="happy", ears=.8); rails(f, -1.55, 240, 292, out(q, .02, .55)); FX.leaves(f, f.incar("w", (0, -2.6, .3)), f.incar("w", (0, -5, 0)) - f.incar("w", (0, 0, 0)), f.s.t0 - .4, 44, 7, 1.2, 1.2, .07, .7, 1.2, 1.0, .5, loop=.7); rush(f, 12, .35, 12); f.focus = 9.0; f.dofk = .4
 
 
 def cap2d(a):
@@ -323,13 +331,13 @@ def s43(f):
     """Not a drop spilled."""
     q = f.q; s = ss(q, .25, .50) * (1 - ss(q, 1.0, 1.2)); spin(f)
     hero_in(f, at=(-.05, .10, .02), size=SW * 1.05, eyes="shut" if .35 < q < .95 else "drop", lid=.4, mouth="flat" if s > .4 else "smirk", hr=(lerp(1.05, .62, s), lerp(1.35, .62, s)), pr=lambda a, rot, sd: turn(a, 0, 0, -14 * s, lambda b: (b.c.scale(.8, .8), mug(.02, f.t, .8, 0.0)(b, 0, 1))), sr="none", hl=(-.62, 2.2), ht=-5 * s, front="lr")
-    f.draw(lambda a: (C5.poodle(a, "car", f.t, m="smile", eye="happy" if q > .5 else "drop", ears=.25 * math.sin(7 * q), lk=-.4), turn(a, 0, -.72, -4, cap2d)), 0.0, f.incar("w", (.37, -.20, .86)), size=.175, zf=.04, noshadow=True); rush(f, 14, .45, 13); f.focus = 1.6; f.dofk = .5
+    f.draw(lambda a: (C5.poodle(a, "car", f.t, m="smile", eye="happy" if q > .5 else "drop", ears=.25 * math.sin(7 * q), lk=-.4), turn(a, 0, -.72, -4, cap2d)), 0.0, f.incar("w", (.30, -.12, .88)), size=.17, zf=.04, noshadow=True); rush(f, 14, .45, 13); f.focus = 1.6; f.dofk = .5
 
 
 @act("44")
 def s44(f):
     """One of them takes the corner."""
-    q = f.q; spin(f); hero_in(f, mouth="smirk"); boss_in(f, eyes="happy", mouth="yell", open=.4 + .3 * math.sin(24 * q), browA=0.0, look=.4, hr=(1.30, -.2 + .3 * math.sin(17 * q)), sr="open", lean=5); W4 = ((-.85, -1.35, 0), (.85, -1.35, 0), (-.85, 1.38, 0), (.85, 1.38, 0)); tyre_smoke(f, "r", W4, f.s.t0 - .5, 1.0, 18)
+    q = f.q; spin(f); hero_in(f, mouth="smirk"); boss_in(f, eyes="happy", mouth="yell", open=.4 + .3 * math.sin(24 * q), browA=0.0, look=.4, hr=(1.30, -.2 + .3 * math.sin(17 * q)), sr="open", lean=5); W4 = ((-.85, -1.35, 0), (.85, -1.35, 0), (-.85, 1.38, 0), (.85, 1.38, 0)); tyre_smoke(f, "r", W4, f.s.t0 - .5, 1.0, 48, dur=2.2)
     skid(f, "r", 233.0); f.shake = .2; f.focus = 9.0; f.dofk = .5
 
 
@@ -338,7 +346,8 @@ def skid(f, k, y0):
     def fn(L, z):
         l = X.Lay(f.cam); c = f.car(k); w = motion.world(c, np.array([(-.85, -1.35, .02), (.85, -1.35, .02)]))
         for i, s in enumerate((-1, 1)):
-            P = np.stack([np.linspace(c["x"] + s * .85, w[i][0], 24) + .03 * np.sin(np.linspace(0, 9, 24)), np.linspace(y0 - 1.5, w[i][1], 24), np.full(24, .015)], 1); x, y, d, v = X.vis(f.cam, z, P, .3); X.ribbon(l.c, np.stack([x, y], 1), .22 * f.cam.fpx / np.maximum(d, .5), X.rgb("#ffffff"), .75 * v, blend=skia.BlendMode.kSrcOver)
+            P = np.stack([np.linspace(c["x"] + s * .85, w[i][0], 60) + .03 * np.sin(np.linspace(0, 9, 60)), np.linspace(y0 - 1.5, w[i][1], 60), np.full(60, .015)], 1); P = P[(P - f.cam.loc) @ f.cam.f > .8]
+            if len(P) > 1: x, y, d, v = X.vis(f.cam, z, P, .3); X.ribbon(l.c, np.stack([x, y], 1), .22 * f.cam.fpx / np.maximum(d, .5), X.rgb("#ffffff"), .75 * v, blend=skia.BlendMode.kSrcOver)
         _, a = l.arr(); return L * (1 - .80 * a[..., None])
     f.lin.insert(0, fn)
 
@@ -346,7 +355,7 @@ def skid(f, k, y0):
 @act("45")
 def s45(f):
     """He looks back and enjoys it."""
-    q = f.q; boss_in(f, eyes="happy", mouth="yell", open=.45 + .35 * abs(math.sin(15 * q)), browA=0.0, look=1.0, ht=10 + 5 * math.sin(15 * q), lean=6, hl=(-.55, 2.2), hr=(1.45, .55 + .2 * math.sin(15 * q)), sr="point", rr=-20, hat=1 + .18 * abs(math.sin(15 * q)), mo=1.5); tyre_smoke(f, "r", ((-.85, -1.35, 0), (.85, -1.35, 0), (-.85, 1.38, 0), (.85, 1.38, 0)), f.s.t0 - .6, .8, 14); f.shake = .25; f.focus = 4.6; f.dofk = .6
+    q = f.q; boss_in(f, eyes="happy", mouth="yell", open=.45 + .35 * abs(math.sin(15 * q)), browA=0.0, look=1.0, ht=10 + 5 * math.sin(15 * q), lean=6, hl=(-.55, 2.2), hr=(1.45, .55 + .2 * math.sin(15 * q)), sr="point", rr=-20, hat=1 + .18 * abs(math.sin(15 * q)), mo=1.5); tyre_smoke(f, "r", ((-.85, -1.35, 0), (.85, -1.35, 0), (-.85, 1.38, 0), (.85, 1.38, 0)), f.s.t0 - .6, .8, 28, dur=1.5); f.shake = .25; f.focus = 4.6; f.dofk = .6
 
 
 def bye(q, sp=2.6): s = math.sin(2 * math.pi * sp * q); return dict(hl=(-1.42 - .26 * s, -1.06), hr=(1.42 + .26 * s, -1.06), sl="open", sr="open", rl=-90 - 20 * s, rr=-90 + 20 * s, front="lr")
@@ -355,13 +364,13 @@ def bye(q, sp=2.6): s = math.sin(2 * math.pi * sp * q); return dict(hl=(-1.42 - 
 @act("46")
 def s46(f):
     """Bye bye! With both hands."""
-    q = f.q; boss_in(f, at=(-.33, -.02, .16), eyes="happy", mouth="yell" if q % .5 < .32 else "grin", open=.55, browA=0.0, look=.8, ht=5 * math.sin(2 * math.pi * 1.3 * q), hat=1 + .14 * abs(math.sin(16 * q)), mo=1.4, **bye(q)); tyre_smoke(f, "r", ((-.85, -1.35, 0), (.85, -1.35, 0), (-.85, 1.38, 0), (.85, 1.38, 0)), f.s.t0 - .6, .8, 14, seed=9); f.shake = .25; f.focus = 4.9; f.dofk = .6
+    q = f.q; boss_in(f, at=(-.33, -.02, .16), eyes="happy", mouth="yell" if q % .5 < .32 else "grin", open=.55, browA=0.0, look=.8, ht=5 * math.sin(2 * math.pi * 1.3 * q), hat=1 + .14 * abs(math.sin(16 * q)), mo=1.4, **bye(q)); tyre_smoke(f, "r", ((-.85, -1.35, 0), (.85, -1.35, 0), (-.85, 1.38, 0), (.85, 1.38, 0)), f.s.t0 - .6, .8, 36, seed=9, dur=1.9); f.shake = .25; f.focus = 4.9; f.dofk = .6
 
 
 @act("46b")
 def s46b(f):
     """He is the only one who doesn't see it coming."""
-    q = f.q; f.shake = .35; boss_in(f, at=(-.33, -.02, .20), size=SR * 1.05, eyes="happy", mouth="grin", browA=0.0, look=-.6, ht=5 * math.sin(2 * math.pi * 1.3 * q + 1), **bye(q + .2)); tyre_smoke(f, "r", ((-.85, -1.35, 0), (.85, -1.35, 0), (-.85, 1.38, 0), (.85, 1.38, 0)), f.s.t0 - .6, .9, 16, seed=4); f.focus = 5.6; f.dofk = .5
+    q = f.q; f.shake = .35; boss_in(f, at=(-.33, -.02, .20), size=SR * 1.05, eyes="happy", mouth="grin", browA=0.0, look=-.6, ht=5 * math.sin(2 * math.pi * 1.3 * q + 1), **bye(q + .2)); tyre_smoke(f, "r", ((-.85, -1.35, 0), (.85, -1.35, 0), (-.85, 1.38, 0), (.85, 1.38, 0)), f.s.t0 - .6, .9, 32, seed=4, dur=1.55); f.focus = 5.6; f.dofk = .5
 
 
 @act("47")
@@ -370,7 +379,7 @@ def s47(f):
     q = f.q; tr = ss(q, .10, .24); see = ss(q, .26, .36)
     if q < .17: kw = dict(eyes="happy", mouth="grin", look=.9, ht=6 * (1 - tr), **bye(q))
     else: kw = dict(eyes="wide", mouth="grin" if q < .28 else "o", open=1.0 * see, look=.0, looky=.1, ht=-3 * tr, hl=(-1.35, lerp(-.7, .15, see)), hr=(1.35, lerp(-.7, .15, see)), sl="open", sr="open", rl=-90, rr=-90, front="lr", browL=.22 * see, browR=.22 * see, sweat=min(1, max(0, (q - .3) * 1.6)))
-    boss_in(f, at=(-.33, -.02, .14), browA=0.0, flush=0.0, hat=1 + .55 * pulse(q, .32, .06), hy=-.06 * see, **kw); f.shake = .2 + .4 * see; f.evb += -.10 * see; f.focus = 3.7; f.dofk = .7
+    boss_in(f, at=(-.33, -.02, .25), browA=0.0, flush=0.0, hat=1 + .55 * pulse(q, .32, .06), hy=-.06 * see, **kw); f.shake = .2 + .4 * see; f.evb += -.10 * see; f.focus = 3.7; f.dofk = .7
 
 
 def planks(f, P, t0, n, seed, V=(0, 7, 3.0), sp=2.6, size=(.10, .95), cols=("#f7f3e8", "#efe8d6", "#e2483a")):
@@ -422,10 +431,16 @@ def s50(f):
     if q >= hit:
         P = C0 + np.array([-.05, -.42, -.905]) * (1.0 + 13.0 * k); p = crash_pose(f, eyes="wide", mouth="yell", open=1.0)
         if k < .30: f.draw(lambda a: rig.boss(a, p), 2.4, P, size=HR * 1.05, tilt=10 + 30 * k, zf=.4, noshadow=True)
-        tiles(f, C0, f.s.t0 + hit, 44, 6); FX.ring(f, C0 + [0, 0, -.2], nrm((-.05, -.42, -.905)), .5, 2.4, f.s.t0 + hit, .8, n=44, size=(.22, .8), alpha=.7, fwd=1.0); f.shake = 1.6 * math.exp(-7 * k); M.shaft(f, min(1, k / .15))
+        after_crash(f, f.s.t0 + hit); f.shake = 1.6 * math.exp(-7 * k); M.shaft(f, min(1, k / .15))
     st = .30 * math.sin(2 * math.pi * 5.2 * (f.t - plan.END)); Q = rimpt(150); kw = dict(lean=-9 + 2.2 * st, ht=-7 + 3 * st, mouth="grin", lid=.12, lid2=.10, look=-.8, looky=.5, browA=.4, front="l") if q < hit - .02 or saw else dict(lean=-4, ht=6, mouth="o", open=.6, eyes="wide", look=0, looky=-.9, front="l")
     from act4 import tool
+    if saw: f.front.append(lambda D, z: X.screen(D, _sp1.draw(f.cam, z, f.t - plan.END, w=.012), .9, 14, (1, .72, .38))); light(f, lambda: X.flash(f.cam, Q, .42, (1.0, .72, .35), .45))
     f.card("hero", pos, zf=.5, **{**kw, **tool(f, "hero", pos, Q, lambda a: C5.padsaw(a, 2.45), 2.05 + (st if q < hit or saw else 0), "l")}); bird(f, (-.62, -1.86, 1.02), .115, tilt=3 * math.sin(40 * f.t)); f.focus = 4.2
+
+
+def after_crash(f, t0):
+    """Tiles and dust under the hole in the roof; t0 = when he came through."""
+    H, _ = M.hole3(); C0 = H.mean(0); tiles(f, C0, t0, 44, 6); FX.ring(f, C0 + [0, 0, -.2], nrm((-.05, -.42, -.905)), .5, 2.4, t0, .8, n=44, size=(.22, .8), alpha=.7, fwd=1.0)
 
 
 def tiles(f, P, t0, n, seed):

@@ -210,8 +210,8 @@ def drench(k=1.0):
         if k <= 0: return
         with a.at(p["hx"], p["hy"]):
             q = smooth([(-1.05, 0.05), (-1.02, -0.62), (-0.45, -1.04), (0.45, -1.02), (1.02, -0.58), (1.06, 0.10), (0.90, 0.52), (0.78, 0.02), (0.60, -0.20), (0.46, 0.30), (0.30, -0.24), (0.02, -0.34), (-0.18, -0.02), (-0.38, -0.30), (-0.62, -0.12), (-0.72, 0.62), (-0.90, 0.20)]); a.shape(q, COF, 0.050 * k, shade=COFD, sa=0.5 * k, sdx=0.08, sdy=0.08, sblur=0.06, lite=COFL, la=0.8 * k, ) if k > .98 else a.fill(q, COF, k)
-        for i, (x, y, L) in enumerate(((-.80, 1.35, .7), (-.30, 1.62, .5), (.30, 1.45, .9), (.78, 1.40, .6))): s = smooth([(x - .15, y), (x + .13, y - .02), (x + .10, y + L * .7), (x + .02, y + L), (x - .08, y + L * .7)]); a.fill(s, COF, .92 * k); a.ink(s, .036)
-        u = (p["t"] * 1.6) % 1.0; a.shape(oval(.62, .75 + 1.3 * u * u, .055, .075), COF, .026)
+        for i, (x, y, L) in enumerate(((-.80, 1.35, .7), (-.30, 1.62, .5), (.30, 1.45, .9), (.78, 1.40, .6))): s = smooth([(x - .15, y), (x + .13, y - .02), (x + .10, y + L * .7), (x + .02, y + L), (x - .08, y + L * .7)]); a.fill(s, COF, .92 * k); a.ink(s, .036, a=k)
+        if k > .9: u = (p["t"] * 1.6) % 1.0; a.shape(oval(.62, .75 + 1.3 * u * u, .055, .075), COF, .026)
     return fn
 
 
@@ -242,7 +242,7 @@ def tool(f, name, pos, P, fn, L, side="r", flip=False, lift=0.0, hr=HR, off=0.0,
     return {"h" + side: H, "p" + side: pr, "r" + side: d - 90, "s" + side: "fist"}
 
 
-_sp1 = X.Sparks([(0.0, 1.45, 330, lambda t: rimpt(150 - 62 * min(1, t / 1.4)), (-0.5, -0.9, 0.35), 0.45, 3.4)], seed=5)
+_sp1 = X.Sparks([(-0.19, 1.45, 330, lambda t: rimpt(150 - 62 * min(1, max(0, t) / 1.4)), (-0.5, -0.9, 0.35), 0.45, 3.4)], seed=5)
 
 
 @act("01")
@@ -251,6 +251,8 @@ def s01(f):
     k = dict(lean=-9 + 2.2 * st, ht=-7 + 3 * st, mouth="grin", lid=0.12, lid2=0.10, look=-0.8, looky=0.5, browA=0.4, front="l")
     k.update(tool(f, "hero", pos, Q, lambda a: C5.padsaw(a, 2.45), 2.05 + st, "l"))
     f.card("hero", pos, zf=.5, **k); bird(f, (-.62, -1.86, 1.02), .115, flip=False, tilt=3 * math.sin(40 * t))
+    from act4b import after_crash
+    after_crash(f, -(plan.S["50"].t1 - plan.S["50"].t0) + .27)                       # the last picture's tiles still come down
     f.front.append(lambda D, z: X.screen(D, _sp1.draw(f.cam, z, t, w=0.012), 0.9, 14, (1, 0.72, 0.38))); light(f, lambda: X.flash(f.cam, Q, 0.42, (1.0, 0.72, 0.35), 0.40 + 0.25 * j)); M.shaft(f, 1.0); f.focus = 4.2
 
 
@@ -259,7 +261,7 @@ def s02(f):
     """The round piece drops out and rolls away past the bird."""
     q = f.q; a = min(1.0, q / .20); R_ = M.HOLE_R - .005; z = lerp(M.FZ, R_, a * a); r = max(0.0, q - .16); s = 2.9 * r + 1.2 * r * r; b = .07 * abs(math.sin(9 * r)) * math.exp(-5 * r) if q > .20 else 0
     P = np.array([-.30 * s, -2.28 - .50 * s, z - R_ + b]); f.draw(lambda a_: C5.disc(a_, -math.degrees(s / R_) - 20), 1.0, P, size=R_, zf=.2, contact=q > .2)
-    pos = np.array([.95, -2.75, 0]); f.card("hero", pos, zf=.5, lean=-5, ht=-8 + 4 * ss(f.t, f.s.t0 + .2, f.s.t0 + .6), mouth="smirk", lid=.3, look=-.9, looky=.7, hl=(-.95, 2.0), sl="open", hr=(1.45, .35), pr=lambda a_, rot, sd: turn(a_, 0, 0, -62, lambda b_: C5.padsaw(b_, 2.45)), rr=-150)
+    pos = np.array([.78, -2.70, 0]); f.card("hero", pos, zf=.5, lean=-5, ht=-8 + 4 * ss(f.t, f.s.t0 + .2, f.s.t0 + .6), mouth="smirk", lid=.3, look=-.9, looky=.7, hl=(-.95, 2.0), sl="open", hr=(1.45, .35), pr=lambda a_, rot, sd: turn(a_, 0, 0, -62, lambda b_: C5.padsaw(b_, 2.45)), rr=-150)
     hop = .16 * max(0, math.sin(math.pi * min(1, max(0, (q - .42) / .30)))); bird(f, (-1.05, -3.75, hop), .15, flip=q < .5, tilt=wob(q, 5, 3))
     if q > .18: FX.ring(f, (0, -2.28, .03), (0, 0, 1), .08, .45, f.s.t0 + .18, .6, n=26, size=(.05, .16), alpha=.5)
     M.shaft(f, .8); f.focus = 4.0
@@ -268,8 +270,9 @@ def s02(f):
 @act("03")
 def s03(f):
     """In goes the fan: a push, a click, and it starts to turn."""
-    c = f.car("a"); q = f.q; k = ss(q, .05, .62); pos = np.array([.55, -3.05 + .62 * k, 0]); h = [f.local("hero", pos, (x, M.FY - .19 + c["y"], M.FZ + z)) for x, z in ((-.27, .06), (.29, -.02))]; click = pulse(q, .64, .06)
-    f.card("hero", pos, zf=.9, lean=-10 + 13 * k, hl=h[0], hr=h[1], sl="open", sr="open", rl=-120, rr=-70, mouth="grit" if q < .62 else "grin", lid=.25 + .3 * click, look=-.5, looky=.2, sq=.04 * click, walk=q * 2.2 if q < .55 else None)
+    c = f.car("a"); q = f.q; k = ss(q, .05, .62); go = ss(q, .74, 1.02); pos = np.array([.55, -3.05 + .62 * k, 0]); h = [f.local("hero", pos, (x, M.FY - .19 + c["y"], M.FZ + z)) for x, z in ((-.27, .06), (.29, -.02))]; click = pulse(q, .64, .06)
+    hl, hr = (tuple(lerp(np.array(a, float), np.array(b), go)) for a, b in zip(h, ((-1.50, 1.02), (.80, 2.12)))); pos[0] += .22 * go                      # it fits: he steps aside and presents it
+    f.card("hero", pos, zf=.9, lean=-10 + 13 * k, hl=hl, hr=hr, sl="open", sr="open" if go < .5 else "fist", rl=lerp(-120, -100, go), rr=lerp(-70, 0, go), mouth="grit" if q < .62 else "grin", lid=.25 + .3 * click, look=-.5, looky=.2, sq=.04 * click, lift=.05 * math.sin(math.pi * go), walk=q * 2.2 if q < .55 else None)
     f.shake = .7 * click; s = max(0.0, q - .85); f.fanang = 900 * s * s; f.fanblur = min(160, 2 * 900 * s / 48)
     if .60 < q < 1.0: light(f, lambda: X.flash(f.cam, HOLE + [0, -.1, 0], .9, (1, .9, .7), .55 * math.exp(-9 * (q - .62)) if q > .62 else 0))
     if q > .62: f.front.append(rays(f, *px(f, HOLE)[:2], 165, 260, 16, "#fff4c8", .85 * math.exp(-7 * (q - .62)), 9, 3))
@@ -287,7 +290,7 @@ def shopfan(f, speed=1300.0, t0=0.0, blur=None):
 @act("04")
 def s04(f):
     """The boss strolls in with his coffee, and stops dead."""
-    q = f.q; k = out(q, 0, .72, 1.6); pos = np.array([lerp(-4.15, -2.35, k), lerp(-3.80, -4.05, k), 0]); see = ss(q, .62, .78); hop = .10 * max(0, math.sin(math.pi * min(1, max(0, (q - .66) / .22))))
+    q = f.q; k = out(q, 0, .72, 1.6); pos = lerp(np.array([-4.15, -3.80, 0]), gp("04", 545, 1660), k); see = ss(q, .62, .78); hop = .10 * max(0, math.sin(math.pi * min(1, max(0, (q - .66) / .22))))
     f.card("boss", pos, lift=hop, zf=.5, walk=None if q > .70 else q * 2.3, face=1, lean=lerp(4, -6, see), browA=0.0, mouth="grin" if q < .64 else "o", open=ss(q, .64, .8), eyes="happy" if q < .64 else "wide", look=lerp(.3, .9, see), looky=.2 * see, hl=(-1.45, 1.95), hr=(1.55, 1.10 + .10 * see), pr=mug(.2 + 1.2 * see, f.t, 1.0, .9 * ss(q, .70, .82)), sr="none", sq=.05 * pulse(q, .92, .06), browL=.14 * see, browR=.14 * see, hat=1 + .25 * pulse(q, .74, .08))
     f.focus = 5.0
 
@@ -536,7 +539,7 @@ def s21(f):
     q = f.q; cy = -15 + 25 * q; T0 = f.s.t0; g = lambda y: ss(q, (y + 15.6) / 25, (y + 15.6) / 25 + .10)
     for kind, tx, ty, sd in ((0, -4.3, -2.4, 1), (4, -6.0, -.6, -1), (1, -4.2, .9, 1), (2, -6.1, 2.6, 1), (5, -4.3, 4.3, -1)):
         k = g(ty); y = ty - .78; hold = {-1: (-1.15, -.55 + .1 * math.sin(30 * q)), 1: (1.15, -.60 + .1 * math.cos(30 * q))}; person(f, kind, (tx - .05 * sd, y, .57), size=HR, zf=.35, turn=.5 * sd * (1 - k) + .2, hat=(1.0 + 3.2 * max(0, q - (ty + 15.6) / 25) * 6 if k > 0 and q - (ty + 15.6) / 25 < .30 else (1.0 if k <= 0 else 0.0)) if kind in (2, 5) else 0.0, shock=k, m="grin" if k < .4 else "o", tilt=lerp(0, 9 * math.sin(34 * q + kind), k), hands=hold if k > .4 else {-1: (-.8, 2.05), 1: (.8, 2.05)})
-    k = g(3.0); mp = gp("21", 520, 1560); f.card("mayor", mp, zf=.4, up=k, ht=-8 * k + 3 * k * math.sin(40 * q), eyes="drop" if k < .3 else "wide", mouth="smile" if k < .3 else "yell", open=.5, lean=-9 * k, look=-.8, hl=(-1.0, -.55) if k > .4 else (-1.12, 2.4), hr=(1.0, -.6) if k > .4 else (1.12, 2.4), sl="open", sr="open", front="lr")
+    k = g(3.2); mp = np.array([-1.25, 4.2, 0]); f.card("mayor", mp, size=HR * 1.22, zf=.15, up=k, ht=-8 * k + 3 * k * math.sin(40 * q), eyes="drop" if k < .3 else "wide", mouth="smile" if k < .3 else "yell", open=.5, lean=-9 * k, look=-.8, hl=(-1.0, -.55) if k > .4 else (-1.12, 2.4), hr=(1.0, -.6) if k > .4 else (1.12, 2.4), sl="open", sr="open", front="lr")
     for i, (x, y) in enumerate(((-4.3, -2.4), (-4.2, .9), (-4.3, 4.3), (-6.0, 1.0))): papers(f, (x, y, 1.0), (.8, 6.5, 1.4), T0 + (y + 15.6) / 25, 11, 20 + i, .19)
     FX.leaves(f, (-1.0, cy - 3, .6), (-1.6, 7, 1.6), T0 + .42, 46, 8, 2.2, 1.6, .09, box=1.6, cols=("#f04f8a", "#ff8ab8", "#6fae2e", "#9fcf3a")); wind_lines(f, 500, 1500, 22, .7 * ss(q, .45, .65), 6, 3000, dirn=1, slope=.06); f.fanang = 2100 * q; f.fanblur = 120; f.focus = 7.5; f.dofk = .5; f.shake = .5 * ss(q, .5, .6) * (1 - ss(q, .8, .97))
 

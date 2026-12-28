@@ -13,35 +13,28 @@ END = plan.SPEECH + plan.REAL          # the words leave when the bang comes
 
 W, H = 1080, 1920
 FPS = 30
-Y = 0.705
+Y = 0.762                                                  # below the middle of the action, above the buttons of the Shorts player
 F = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
-LINK = {"a", "an", "the", "to", "of", "his", "into", "at", "on", "and", "for", "as", "so", "it's", "is", "in", "or", "but", "he", "if", "their", "your", "like", "are", "out", "by", "every", "they'll", "it'll", "keep", "doesn't"}
+# the cards, split by hand so that no joke is read before it is heard
+CARDS = """He sawed | a hole | in a brand-new | supercar | and stuck | a giant fan | in it. | And when | his boss sees it, | he spits out | his coffee. | The fan | spits it back. |
+\u201cIs that | a supercar | or a | hair dryer?\u201d | You see, | his company | is building | the lightest | supercar | in the world. | Even the screws | are on a diet. |
+He's the | youngest engineer | on the job, | and he just | made it | heavier. | But he won't | take out | a single blade. | The other | engineers put | a giant wing | on theirs, | the way it's | always been done. |
+Theirs turn | every head, | while his | blows the | mayor's hair | into the sea. | Soon the | whole town | calls it | the hair dryer, | and it gets | one customer. | A wet poodle. |
+Then comes | race day, | and something | weird happens. | His car | starts to sink. | The tires | aren't flat. | The poodle | only had | a salad. | And his boss | is thrilled. |
+\u201cSee? | It's so heavy | it can't even | stand up!\u201d | You see, | his fan sucks | the air | from under | the car, | so it grips | the road | like a | vacuum cleaner. |
+But a wing | only works | when you're fast. | Brake for | a corner, | and it | lets go. | So his car | takes the | first corner | like it's | on rails, | and the | other one | just keeps | going, |
+right as | his boss | waves goodbye | with both hands."""
 
 
 def cards(path="/home/claude/jet/car/voice/lines.json"):
-    J = json.load(open(path))
-    out = []
-    for L in J["lines"]:
-        ws = [dict(q) for q in L["words"]]
-        if L["who"].startswith("b"):
-            ws[0]["w"] = "\u201c" + ws[0]["w"].lstrip('"\u201c'); ws[-1]["w"] = ws[-1]["w"].rstrip('"\u201d') + "\u201d"
-        g, cur = [], []
-        for i, q in enumerate(ws):
-            t = " ".join([c["w"] for c in cur] + [q["w"]])
-            stop = cur and (re.search(r"[.,?!\u201d]$", cur[-1]["w"]) or len(cur) >= 3 or len(t) > 15 or q["s"] - cur[-1]["s"] > 0.75)
-            if stop:
-                g.append(cur); cur = []
-            cur.append(q)
-        g.append(cur)
-        # never leave a small linking word hanging at the end of a card
-        for i in range(len(g) - 1):
-            while len(g[i]) > 1 and g[i][-1]["w"].lower().strip("\u201c") in LINK and len(g[i + 1]) < 3 and len(" ".join(c["w"] for c in [g[i][-1]] + g[i + 1])) <= 17:
-                g[i + 1].insert(0, g[i].pop())
-        out += [dict(text=" ".join(c["w"] for c in k), s=k[0]["s"]) for k in g]
-    for i, c in enumerate(out):
-        c["f0"] = int(round(c["s"] * FPS))
-    for i, c in enumerate(out):
-        c["f1"] = out[i + 1]["f0"] if i + 1 < len(out) else int(round(END * FPS))
+    n = lambda w: re.sub(r"[^a-z0-9]", "", w.lower()); W_ = [q for L in json.load(open(path))["lines"] for q in L["words"]]; out, k = [], 0
+    for c in CARDS.split("|"):
+        t = c.split()
+        for a, q in zip(t, W_[k:k + len(t)]): assert n(a) == n(q["w"]), (a, q["w"])
+        out.append(dict(text=" ".join(t), s=W_[k]["s"])); k += len(t)
+    assert k == len(W_)
+    for c in out: c["f0"] = int(round(c["s"] * FPS))
+    for i, c in enumerate(out): c["f1"] = out[i + 1]["f0"] if i + 1 < len(out) else int(round(END * FPS))
     return [c for c in out if c["f1"] > c["f0"]]
 
 
