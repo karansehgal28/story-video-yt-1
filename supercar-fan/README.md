@@ -38,6 +38,9 @@ Folders that are not in git (`plates/`, `layers/`, `frames/`, `tex/`, `pv/`, the
 - `act4.py` (pictures 01 to 26), `act4b.py` (27 to 50): the acting, one function per picture; `fx4.py`: air, leaves, signs, smoke
 - `film4.py`: puts plates, cars, fan, cast, shadows, air, focus and colour together; `make4.py`: cuts and frames
 
+- `tools/`: `progress.py` (what is still missing), `redo.py shot ...` (make a picture's frames again), `glitch.py frames [shot ...]` (jumps, black or
+  frozen frames), `wire.py` (line drawing of a camera), `capsheet.py` (finished frames with the words on them)
+
 ## Things learned
 
 - Karan found the first fan too big: keep it at about a third of the car's width, slim blades, a clean ring set into a rounded tail.
@@ -50,8 +53,8 @@ Folders that are not in git (`plates/`, `layers/`, `frames/`, `tex/`, `pv/`, the
 - Driving pictures: the plates lie metres apart, so the road right in front of the lens is in none of them. `Keys.frame(..., ground=)` (in the
   studio's `comp/warp.py`) takes that asphalt from the two neighbouring plates; `film4.speedblur` widens near depth first, so trees rushing past
   blur softly instead of glittering.
-- Cars must fill the picture: from above or behind they get tiny quickly. `/tmp`-style line drawings of a camera (car boxes only) are enough to find
-  the angle before anything is rendered.
+- Cars must fill the picture: from above or behind they get tiny quickly. line drawings of a camera (`tools/wire.py`, car boxes only) are
+  enough to find the angle before anything is rendered.
 - The hidden wall that gives the white car something dark to mirror (`cars4.py`) has to follow the road; where it crossed the bend the car went black.
 - People behind glass have to be placed picture by picture, and a prop that carries a joke (the poodle's single salad leaf) must be in full view while
   its word is spoken: check a frame at the time of that word.

@@ -284,7 +284,8 @@ class F:
 
 
 def frame(f, act):
-    s, t = f.s, f.t; act(f); cam, li = f.cam, f.li; h, w = f.H, f.W; L, z = keys(f.usez or s.id).frame(f.u, cam, ground=(7.0, lambda u: s.frame(u)[2], .02) if "mv" in s.o else None); L = np.ascontiguousarray(L, f32); z = np.ascontiguousarray(z, f32)
+    s, t = f.s, f.t; act(f); cam, li = f.cam, f.li; h, w = f.H, f.W; f.cards = [c for c in f.cards if (c["pos"] - cam.loc) @ cam.f > .15]          # whoever drove past the lens would come back upside down
+    L, z = keys(f.usez or s.id).frame(f.u, cam, ground=(7.0, lambda u: s.frame(u)[2], .02) if "mv" in s.o else None); L = np.ascontiguousarray(L, f32); z = np.ascontiguousarray(z, f32)
     for fn in f.under: L, z = fn(L, z)
     for fan, ang, blur, *lg in f.fans: L, z, _ = fan_draw(L, z, cam, fan, ang, blur, lg[0] if lg else li["fan"])
     if "mv" in s.o: L = speedblur(L, z, cam, -f.vcam() * f.bgk, f.trs, 300.0)

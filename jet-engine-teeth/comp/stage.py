@@ -195,6 +195,8 @@ def comp_cards(D, stage, sun, X0, wins, haze=None, order=None, soft=0.06, **kw):
         rgb, a = shade_card(c, cam, sun, X0, wins, **k)
         x0, y0, x1, y1 = c.box
         vis = np.clip((z[y0:y1, x0:x1] - (c.z - getattr(c, "front", 0.25))) / soft, 0, 1)
+        if getattr(c, "front", 0.25) < 0.10:                               # sits behind a window: round off the steps of the depth picture
+            vis = np.clip((cv2.GaussianBlur(vis, (0, 0), 2.4 * z.shape[1] / 1080) - 0.5) * 2.6 + 0.5, 0, 1)
         vis = cv2.GaussianBlur(vis, (0, 0), 0.7)
         if c.blur > 0:
             rgb, a = look.blur(rgb, c.blur), look.blur(a, c.blur)
