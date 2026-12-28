@@ -1,6 +1,6 @@
 """Renders the finished frames of every picture whose plates and trains are complete. worker4.py <out dir> [shots, comma separated]
 Several can run side by side: each frame is claimed with a lock file. SEG=k/n lets them start in different parts of the film, so each one opens fewer plates."""
-import os, sys, time
+import ctypes, os, sys, time
 
 os.environ.setdefault("NUMBA_NUM_THREADS", os.environ.get("TH", "1"))
 sys.path.insert(0, "/home/claude/jet/car")
@@ -44,7 +44,7 @@ if __name__ == "__main__":
             try:
                 cv2.imwrite(p + ".part.png", make4.grain(make4.picture(i), i)[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 1]); os.replace(p + ".part.png", p)
             finally: os.remove(p + ".lock")
-            did += 1; print(i, ND[i], "%.2fs" % (time.time() - a), flush=True)
+            ctypes.CDLL("libc.so.6").malloc_trim(0); did += 1; print(i, ND[i], "%.2fs" % (time.time() - a), flush=True)
             if did % 8 == 0: fresh(); r = ready()
         if left == 0: break
         if did == 0: time.sleep(8); fresh()

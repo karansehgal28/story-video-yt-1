@@ -47,3 +47,13 @@ Folders that are not in git (`plates/`, `layers/`, `frames/`, `tex/`, `pv/`, the
 - A see-through layer needs a car's own frame for its camera, then a few pictures carry a whole drive.
 - To seat a character in an open car give him bent legs (`act4b.seated`), otherwise he stands through the floor.
 - A cut-open car reads best from the corner where the point of the joke is (here the fan), not from the nose.
+- Driving pictures: the plates lie metres apart, so the road right in front of the lens is in none of them. `Keys.frame(..., ground=)` (in the
+  studio's `comp/warp.py`) takes that asphalt from the two neighbouring plates; `film4.speedblur` widens near depth first, so trees rushing past
+  blur softly instead of glittering.
+- Cars must fill the picture: from above or behind they get tiny quickly. `/tmp`-style line drawings of a camera (car boxes only) are enough to find
+  the angle before anything is rendered.
+- The hidden wall that gives the white car something dark to mirror (`cars4.py`) has to follow the road; where it crossed the bend the car went black.
+- People behind glass have to be placed picture by picture, and a prop that carries a joke (the poodle's single salad leaf) must be in full view while
+  its word is spoken: check a frame at the time of that word.
+- Marks and light trails on the road are only drawn for points in front of the lens, and never over a car (colour and alpha both masked).
+- Frame workers hand freed memory back after every frame (`malloc_trim`); without it one worker grew from 1.5 to 6.6 GB and was stopped by the system.

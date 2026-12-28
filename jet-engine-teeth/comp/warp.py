@@ -191,7 +191,7 @@ def _pushpull(L, src):
         pyr.append((a, b))
         a = cv2.resize(a, (a.shape[1] // 2, a.shape[0] // 2), interpolation=cv2.INTER_AREA)
         b = cv2.resize(b, (b.shape[1] // 2, b.shape[0] // 2), interpolation=cv2.INTER_AREA)
-    cur = a / np.maximum(b, 1e-4)[..., None]
+    cur = np.where(b[..., None] > 1e-3, a / np.maximum(b, 1e-4)[..., None], a.sum((0, 1)) / max(float(b.sum()), 1e-4)).astype(np.float32)
     for (a, b) in reversed(pyr):
         up = cv2.resize(cur, (a.shape[1], a.shape[0]), interpolation=cv2.INTER_LINEAR)
         cur = a + up * (1 - np.clip(b, 0, 1)[..., None])
@@ -212,6 +212,19 @@ def _fill_color(L, w, z, far):
     return out
 
 
+class Key:
+    """One key plate, kept small (half floats) until a frame needs it."""
+
+    def __init__(self, t, cam, C, z, off): self.v = dict(t=t, cam=cam, off=np.asarray(off, float)); self.c, self.d, self.m = np.minimum(C, 6e4).astype(np.float16), z, None
+
+    def __getitem__(self, n):
+        if n in self.v: return self.v[n]
+        if self.m is None: self.m = dict(C=self.c.astype(np.float32), z=self.d, zm=cv2.erode(self.d, np.ones((5, 5), np.uint8)))
+        return self.m[n]
+
+    def close(self): self.m = None
+
+
 class Keys:
     """Key plates of one shot: list of (time, Cam, colour, depth[, offset])."""
 
@@ -229,9 +242,19 @@ class Keys:
                 zz = np.where(solid, z, far).astype(np.float32)
                 e = cv2.erode(zz, np.ones((5, 5), np.uint8))
                 z = np.where(solid, z, np.where(C[..., 3] > 0.003, e, far)).astype(np.float32)
-            self.k.append(dict(t=t, cam=cam, C=C, z=z, zm=cv2.erode(z, np.ones((5, 5), np.uint8)), off=np.asarray(off, float)))
+            self.k.append(Key(t, cam, C, z, off))
 
-    def frame(self, t, cam, off=(0, 0, 0)):
+    def road(self, cam, pair, tw, yaw, h, t, zg, y0):
+        """The road close to the lens, taken from the same spot of the two keys as seen from a moving car: between two keys that lie
+        metres apart no key sees this piece of road, but asphalt looks the same everywhere and is blurred by the speed anyway."""
+        R = cam.rays()[y0:]; d = zg[y0:, :, None]; x, y = R[..., 0:1] * d, R[..., 1:2] * d; out = 0.0
+        for q, w in zip(pair, tw):
+            c = q["cam"]; a = yaw(q["t"]) - yaw(t); k, s = math.cos(a), math.sin(a); v = np.concatenate([x * k - y * s, x * s + y * k, np.full_like(x, h - c.loc[2])], -1).astype(np.float32); ze = np.maximum(v @ c.f.astype(np.float32), .03)
+            u_, v_ = c.cx + c.fpx * (v @ c.r.astype(np.float32)) / ze - .5, c.cy - c.fpx * (v @ c.u.astype(np.float32)) / ze - .5; out = out + w * cv2.remap(q["C"], u_.astype(np.float32), v_.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        return out
+
+    def frame(self, t, cam, off=(0, 0, 0), ground=None):
+        """ground = (metres, yaw(t), height): lens drives over a flat road that turns by yaw; the road nearer than that many metres is never left empty."""
         ks = self.k
         i = 0
         while i < len(ks) - 1 and ks[i + 1]["t"] <= t:
@@ -244,6 +267,8 @@ class Keys:
             tw = [1 - u, u]
         else:
             tw = [1.0]
+        for q in ks:
+            if q not in pair: q.close()
         W, H = cam.W, cam.H
         off = np.asarray(off, float)
         zs = []
@@ -259,6 +284,8 @@ class Keys:
                     zs[a] = np.where(miss[b] & (zs[a] > op * 1.3), op, zs[a]).astype(np.float32)
         # static set: both keys describe the same geometry, so keep whatever is nearest
         zF = zs[0] if len(zs) == 1 else np.minimum(zs[0], zs[1])
+        if ground:
+            rz = cam.rays()[..., 2]; zg = np.where(rz < -1e-3, (ground[2] - cam.loc[2]) / np.minimum(rz, -1e-3), self.far).astype(np.float32); near = zg < ground[0]; zF = np.where((zF >= self.far) & near, zg, zF).astype(np.float32)
         if not self.alpha:
             zF = _fill_depth(zF, self.far)
         elif self.close:
@@ -274,6 +301,8 @@ class Keys:
             else:
                 num += c * v[..., None]; den += v
         L = num / np.maximum(den, 1e-6)[..., None]
+        if ground and near.any():
+            y0 = int(np.argmax(near.any(1))); w = np.clip((den[y0:] - .02) / .33, 0, 1); w = w * w * (3 - 2 * w); w = np.where(near[y0:] & (zF[y0:] > zg[y0:] * .97 - .02), w, 1.0)[..., None].astype(np.float32); L[y0:] = L[y0:] * w + self.road(cam, pair, tw, ground[1], ground[2], t, zg, y0) * (1 - w); den[y0:] = np.where(near[y0:], np.maximum(den[y0:], .1), den[y0:])
         if self.alpha:
             L = L * (zF < self.far)[..., None]
         else:

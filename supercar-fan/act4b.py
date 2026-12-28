@@ -98,7 +98,7 @@ _sp29 = X.Sparks([(1.16, 2.0, 380, lambda t: (-1.0, .95, .035), (-.10, -1, .12),
 @act("29")
 def s29(f):
     """It goes down, slowly and all by itself."""
-    q = f.q; k = ss(q, .30, 1.35); spin(f); hero_in(f, at=(0, .10, .125), size=SW * .95, mouth="smirk" if q < .55 else "o", open=.35, lid=.35 if q < .55 else .1, eyes="drop" if q < .7 else "wide", look=-.2, looky=.2 + .8 * k, ht=8 * k, lean=3 * k); dog_in(f, at=(.30, -.58, .965), eye="drop" if q < .6 else "wide", m="smile" if q < .6 else "o", v=.3, lk=-.5, ears=.35 - .7 * k)
+    q = f.q; k = ss(q, .30, 1.35); spin(f); hero_in(f, at=(0, .06, .27), size=SW * .82, mouth="smirk" if q < .55 else "o", open=.35, lid=.35 if q < .55 else .1, eyes="drop" if q < .7 else "wide", look=-.2, looky=.2 + .8 * k, ht=8 * k, lean=3 * k); dog_in(f, at=(.30, -.56, 1.035), size=.142, eye="drop" if q < .6 else "wide", m="smile" if q < .6 else "o", v=.3, lk=-.5, ears=.35 - .7 * k)
     f.front.append(lambda D, z: X.screen(D, _sp29.draw(carcam(f, "w"), z, q, w=.010), .9, 12, (1, .70, .34)))             # so low that it scrapes the road
     f.shake = .35 * ss(q, 1.15, 1.35)
     rush(f, 12, .35, 3); f.focus = 4.7; f.dofk = .5
@@ -129,9 +129,10 @@ def s30(f):
 @act("31")
 def s31(f):
     """One leaf. She really only had one leaf."""
-    q = f.q; ch = q > .62; f.dofk = .6
-    dog_in(f, at=(.40, -.22, .87), size=.185, m="chew" if ch else "o", eye="shut" if ch and q < .9 else "drop", lid=.25, lk=-.3 + .5 * (q < .5), napkin=True, v=.4, paws={1: (.98 - .45 * ss(q, .30, .60), 1.05 - .55 * ss(q, .30, .60)), -1: (-.72, 1.55)}, ears=.12 * math.sin(9 * q))
-    if not ch: f.draw(lambda a: turn(a, .98 - .45 * ss(q, .30, .60), 1.05 - .55 * ss(q, .30, .60), 0, lambda b: C5.fork_leaf(b, lerp(-75, -128, ss(q, .30, .60)), 1.25)), 0.0, f.incar("w", (.40, -.215, .87)), size=.185, zf=.05, noshadow=True)
+    q = f.q; ch = q > 1.19; f.dofk = .6                                    # q in seconds; the word "salad" starts at .98
+    e = ss(q, .90, 1.17); px, py = lerp(-1.42, -.62, e), lerp(1.25, .92, e); at = (.46, -.22, .87)
+    dog_in(f, at=at, size=.185, m="chew" if ch else "o", eye="shut" if ch else "drop", lid=.25, lk=-.5 + .2 * e, napkin=True, v=.4, paws={-1: (px, py), 1: (.72, 1.55)}, ears=.12 * math.sin(9 * q))
+    if not ch: f.draw(lambda a: turn(a, px, py, 0, lambda b: C5.fork_leaf(b, lerp(-88, -38, e) + 4 * math.sin(9 * q), 1.35)), 0.0, f.incar("w", (at[0], at[1] + .005, at[2])), size=.185, zf=.05, noshadow=True)
     hero_in(f, look=.95, looky=.3, mouth="flat", lid=.30 + .5 * blink(q, .95), ht=5, browR=.12); f.focus = 4.4
 
 

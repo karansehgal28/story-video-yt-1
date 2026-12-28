@@ -132,7 +132,8 @@ def velocity(cam, z, v, dt, cap):
 
 
 def speedblur(C, z, cam, v, dt=0.02, cap=260.0, n=28):
-    vx, vy = velocity(cam, z, v, dt, cap * z.shape[1] / 1080); return _vblur(np.ascontiguousarray(C, f32), vx, vy, n)
+    """The near thing takes its outline along: else the sky between the leaves of a passing tree stays sharp and glitters."""
+    k = z.shape[1] / 1080; vx, vy = velocity(cam, cv2.erode(z, np.ones((int(16 * k) | 1, int(130 * k) | 1), np.uint8)), v, dt, cap * k); return _vblur(np.ascontiguousarray(C, f32), vx, vy, n)
 
 
 def homog(a, b, wa, ha):
@@ -283,7 +284,7 @@ class F:
 
 
 def frame(f, act):
-    s, t = f.s, f.t; act(f); cam, li = f.cam, f.li; h, w = f.H, f.W; L, z = keys(f.usez or s.id).frame(f.u, cam); L = np.ascontiguousarray(L, f32); z = np.ascontiguousarray(z, f32)
+    s, t = f.s, f.t; act(f); cam, li = f.cam, f.li; h, w = f.H, f.W; L, z = keys(f.usez or s.id).frame(f.u, cam, ground=(7.0, lambda u: s.frame(u)[2], .02) if "mv" in s.o else None); L = np.ascontiguousarray(L, f32); z = np.ascontiguousarray(z, f32)
     for fn in f.under: L, z = fn(L, z)
     for fan, ang, blur, *lg in f.fans: L, z, _ = fan_draw(L, z, cam, fan, ang, blur, lg[0] if lg else li["fan"])
     if "mv" in s.o: L = speedblur(L, z, cam, -f.vcam() * f.bgk, f.trs, 300.0)

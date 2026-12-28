@@ -341,7 +341,7 @@ def s08(f):
 def s09(f):
     """He shows it off like a salesman."""
     q = f.q; shopfan(f, 420); s = math.sin(2 * math.pi * 1.5 * q)
-    f.card("hero", (1.16, -3.45, 0), zf=.6, lean=-6 + 2 * s, ht=-6 + 3 * s, mouth="smile", lid=.30 + .5 * blink(q, .5), look=-.5 if q < .75 else .5, hl=(-1.75, .85 + .10 * s), sl="open", rl=-172, hr=(1.10, 2.15), browL=.10 * ss(q, .6, .8), browR=.10)
+    f.card("hero", (1.03, -3.45, 0), zf=.6, lean=-6 + 2 * s, ht=-6 + 3 * s, mouth="smile", lid=.30 + .5 * blink(q, .5), look=-.5 if q < .75 else .5, hl=(-1.75, .85 + .10 * s), sl="open", rl=-172, hr=(1.10, 2.15), browL=.10 * ss(q, .6, .8), browR=.10)
     bird(f, (-.05, -2.02, 1.005), .13, flip=False, tilt=wob(q, 1.5, 5))
     glint(f, (.72, -2.0, .92), .32, math.sin(math.pi * min(1, max(0, (q - .35) / .4))), 30 * q); glint(f, (-.80, -1.7, .95), .36, math.sin(math.pi * min(1, max(0, (q - .85) / .4))), 30 * q); f.focus = 4.2
 
