@@ -206,13 +206,35 @@ def patched(p, e):
     return e
 
 
+def unslit(e, cam, sink=0.0):
+    """The red car's front wheel arch breaks through the top of its fender in a thin black slit: closed with the paint around it."""
+    if cam.loc[1] < 1.5: return e   # seen from behind
+    for s in (-1, 1):
+        P = np.array([(s * x, y, z - sink) for x in (.56, .72) for y in (1.05, 1.70) for z in (.76, .86)]); x, y, d = cam.project(P)
+        if d.min() < .1: continue
+        h, w = e["a"].shape; x0, x1, y0, y1 = max(0, int(x.min()) - 6), min(w, int(x.max()) + 7), max(0, int(y.min()) - 6), min(h, int(y.max()) + 7)
+        if x1 - x0 < 8 or y1 - y0 < 8: continue
+        b = np.s_[y0:y1, x0:x1]; C = e["rgb"][b]; g = C.max(-1); red = (C[..., 0] > 3 * C[..., 2]) & (g > .05) & (e["a"][b] > .95)
+        if red.mean() < .2: continue
+        n, lab, st, _ = cv2.connectedComponentsWithStats(((g < .10 * np.median(g[red])) & (e["a"][b] > .95)).astype(np.uint8), connectivity=8); m = np.zeros(g.shape, np.uint8)
+        for i in range(1, n):
+            X, Y, W_, H_, A = st[i]
+            if X > 0 and Y > 0 and X + W_ < g.shape[1] and Y + H_ < g.shape[0] and A < .06 * g.size: m[lab == i] = 1
+        if not m.any(): continue
+        r = max(2, w // 360); m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
+        k = 1.0 - m.astype(np.float32); sg = 2.5 * r; W = cv2.GaussianBlur(k, (0, 0), sg) + 1e-4; soft = cv2.GaussianBlur(m.astype(np.float32), (0, 0), .5 * r)[..., None]; soft = np.clip(soft * 1.6, 0, 1)
+        fill = cv2.GaussianBlur(np.ascontiguousarray(C) * k[..., None], (0, 0), sg) / W[..., None]; soft[m > 0] = 1; e["rgb"][b] = C * (1 - soft) + fill * soft
+        Z = np.ascontiguousarray(e["z"][b]); e["z"][b] = np.where(m > 0, cv2.GaussianBlur(Z * k, (0, 0), sg) / W, Z)
+    return e
+
+
 def layer(id, k):
     if (id, k) not in _lk:
         d = f"{LAY}/{id}_{k}"; it = []
         if PV and not os.path.exists(d + "/done"): d = f"{LAY}_s/{id}_{k}"
         if not PV and not os.path.exists(d + "/done"): raise FileNotFoundError(d)
         for n in sorted(x[:-5] for x in os.listdir(d) if x.endswith(".json") and ".patch" not in x) if os.path.isdir(d) else []:
-            j = json.load(open(f"{d}/{n}.json")); e = patched(f"{d}/{n}", look.load(f"{d}/{n}.exr")); a = np.clip(e["a"], 0, 1); it.append((j["u"], Cam(**j["cam"]), np.concatenate([e["rgb"], a[..., None]], -1).astype(f32), np.where(a > .4, through_glass(np.where(a > .4, e["z"], 0).astype(f32)), 1e6).astype(f32)))
+            j = json.load(open(f"{d}/{n}.json")); e = patched(f"{d}/{n}", look.load(f"{d}/{n}.exr")); e = unslit(e, Cam(**j["cam"]), j.get("sink", 0.0)) if k == "r" else e; a = np.clip(e["a"], 0, 1); it.append((j["u"], Cam(**j["cam"]), np.concatenate([e["rgb"], a[..., None]], -1).astype(f32), np.where(a > .4, through_glass(np.where(a > .4, e["z"], 0).astype(f32)), 1e6).astype(f32)))
         while len(_lk) >= 2 * int(os.environ.get("KEEP", "2")): _lk.pop(next(iter(_lk)))
         _lk[id, k] = Keys(it, alpha=True, close=4) if it else None
     return _lk[id, k]

@@ -39,6 +39,17 @@ def seated(p, knees=((1.02, 2.30), (1.30, 2.62)), feet=((1.62, 3.12), (1.92, 3.4
     return paint
 
 
+def lap(card):
+    """Seen so close that the seat should hide his legs: draws the same character without them."""
+    full = card["painter"]
+
+    def paint(a):
+        keep, rig.legs = rig.legs, lambda *q, **k: None
+        try: full(a)
+        finally: rig.legs = keep
+    card["painter"] = paint
+
+
 def carcam(f, k):
     """This frame's camera in a moving car's own frame."""
     c, m = f.car(k), f.cam; return M.Cam(motion.local(c, m.loc), motion.local(c, m.target), m.lens, m.W, m.H, m.roll)
@@ -331,7 +342,7 @@ def cap2d(a):
 def s43(f):
     """Not a drop spilled."""
     q = f.q; s = ss(q, .25, .50) * (1 - ss(q, 1.0, 1.2)); spin(f)
-    hero_in(f, at=(-.05, .10, .02), size=SW * 1.05, eyes="shut" if .35 < q < .95 else "drop", lid=.4, mouth="flat" if s > .4 else "smirk", hr=(lerp(1.05, .62, s), lerp(1.35, .62, s)), pr=lambda a, rot, sd: turn(a, 0, 0, -14 * s, lambda b: (b.c.scale(.8, .8), mug(.02, f.t, .8, 0.0)(b, 0, 1))), sr="none", hl=(-.62, 2.2), ht=-5 * s, front="lr")
+    hero_in(f, at=(-.05, .10, .02), size=SW * 1.05, eyes="shut" if .35 < q < .95 else "drop", lid=.4, mouth="flat" if s > .4 else "smirk", hr=(lerp(1.05, .62, s), lerp(1.35, .62, s)), pr=lambda a, rot, sd: turn(a, 0, 0, -14 * s, lambda b: (b.c.scale(.8, .8), mug(.02, f.t, .8, 0.0)(b, 0, 1))), sr="none", hl=(-.62, 2.2), ht=-5 * s, front="lr"); lap(f.cards[-1])
     f.draw(lambda a: (C5.poodle(a, "car", f.t, m="smile", eye="happy" if q > .5 else "drop", ears=.25 * math.sin(7 * q), lk=-.4), turn(a, 0, -.72, -4, cap2d)), 0.0, f.incar("w", (.30, -.12, .88)), size=.17, zf=.04, noshadow=True); rush(f, 14, .45, 13); f.focus = 1.6; f.dofk = .5
 
 

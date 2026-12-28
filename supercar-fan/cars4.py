@@ -1,6 +1,6 @@
 """Moving cars as see-through layers: cars4.py <scale> <spp> shot[@n] ...  -> layers/<shot>_<car>/<i>.exr + .json {u, cam in the car's own frame}
 A few pictures per shot are enough: the film moves their pixels in 3D for the frames in between. The ground is there but the lens doesn't see it.
-PATCH=1 cars4.py ... only renders the front fenders of the sunken white car again and puts them beside the pictures (<i>.patch.exr + .patch.json)."""
+PATCH=w (or r) cars4.py ... only renders the front fenders of the sunken white (or red) car again and puts them beside the pictures (<i>.patch.exr + .patch.json)."""
 import json, math, os, sys, time
 A = sys.argv; sys.argv = A[:1]; sys.path[:0] = ["/home/claude/jet/car"]
 import plan, motion                                                       # before the sets, which put the train folder in front of the path
@@ -66,7 +66,7 @@ def tuck(root):
 
 def fenders(c, q):
     """Pixels around the tops of both front tyres: x0, y0, x1, y1, or None when the lens doesn't see them."""
-    P = np.array([(s * x, y, z) for s in (-1, 1) for x in (.58, 1.12) for y in (.90, 1.86) for z in (.44, .88)]); B = []
+    P = np.array([(s * x, y, z) for s in (-1, 1) for x in (.58, 1.12) for y in (.90, 1.86) for z in (.44, .98)]); B = []
     for k in (0, 8):
         x, y, d = q.project(motion.world(c, P[k:k + 8]))
         if d.min() < .06: return 0, 0, q.W, q.H
@@ -76,7 +76,7 @@ def fenders(c, q):
 
 
 def main():
-    patch = bool(os.environ.get("PATCH"))
+    patch = os.environ.get("PATCH")
     sc, spp = float(A[1]), int(A[2]); last = None
     for a in A[3:]:
         id = a.split("@")[0]; s = plan.S[id]; n, k0 = motion.KEY[id]; n = int(a.split("@")[1]) if "@" in a else n; W, H = int(round(540 * sc * k0)) * 2, int(round(960 * sc * k0)) * 2; sun_ = s.o.get("sun", TW.SUN if s.set == "town" else cliff.SUN5)
@@ -85,16 +85,16 @@ def main():
             for i in range(n):
                 p = f"{d}/{i:02d}.exr"
                 if patch: p = p[:-4] + ".patch.exr"
-                if os.path.exists(p) or patch and car != "w": continue
+                if os.path.exists(p) or patch and car != patch: continue
                 if key != last:
                     stage(s.set, sun_); root = car3d.white("fan") if car == "w" else car3d.red() if car == "r" else None; last = key
-                    if car == "w": tuck(root)
+                    if car != "a": tuck(root)
                     if car == "a": root = bpy.data.objects.new("fan", None); link(root); b4 = set(bpy.data.objects); car3d.fan_ring(car3d.mats()); [setattr(o, "parent", root) for o in bpy.data.objects if o not in b4 and o.parent is None]
                 u = i / (n - 1); t = s.t0 + u * (s.t1 - s.t0) * .9999; c = [q for q in motion.cars(id, t) if q["k"] == car][0]; root.location = (c["x"], c["y"], 0); root.rotation_euler = (0, 0, c["a"])
                 if car != "a": up = bpy.data.objects[root["body"]]; up.location.z = -c["sink"]; up.rotation_euler = (math.radians(c["pitch"]), 0, 0); spin(root, c["v"], 8.0 * c["sink"] / motion.SINK if car == "w" else 0.0); [setattr(x.inputs["Strength"], "default_value", 24.0 if c["brake"] else 4.5) for x in K._mat["clampr"].node_tree.nodes if "Strength" in x.inputs]
                 q = s.key_cam(u, W, H); r = bpy.context.scene.render; r.use_border = False
                 if patch:
-                    b = fenders(c, q) if c["sink"] > .02 else None
+                    b = fenders(c, q) if c["sink"] > .02 or abs(c["pitch"]) > .2 else None
                     if b is None: continue
                     r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (b[0] + .01) / q.W, (b[2] + .01) / q.W, 1 - (b[3] - .01) / q.H, 1 - (b[1] - .01) / q.H
                 cycles(q.W, q.H, spp, bounces=5, diffuse=2, glossy=4, trans=5); bpy.context.scene.cycles.adaptive_threshold = .06; o = set_cam(q.key()); o.data.clip_end = 3000; o.data.clip_start = .03; t0 = time.time(); plate(p + ".part", transparent=True); os.replace(p + ".part", p)
