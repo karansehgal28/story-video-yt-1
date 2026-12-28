@@ -41,6 +41,12 @@ Folders that are not in git (`plates/`, `layers/`, `frames/`, `tex/`, `pv/`, the
 - `tools/`: `progress.py` (what is still missing), `redo.py shot ...` (make a picture's frames again), `glitch.py frames [shot ...]` (jumps, black or
   frozen frames), `wire.py` (line drawing of a camera), `capsheet.py` (finished frames with the words on them)
 
+## Changing the finished film
+
+The big files are in the project folder, `supercar-fan/source/`: `car_source.tgz` (code, sound, voice, textures, previews; unpack in
+`/home/claude/jet`), `plates/pictures_*.tar` and then `plates/fender_patches.tar` (all plates and car layers; unpack in `/home/claude/jet/car`).
+New acting or words then need only new frames (3 to 4 seconds each per worker, three workers on 16 GB) and 3 minutes for the video file.
+
 ## Things learned
 
 - Karan found the first fan too big: keep it at about a third of the car's width, slim blades, a clean ring set into a rounded tail.
@@ -59,7 +65,11 @@ Folders that are not in git (`plates/`, `layers/`, `frames/`, `tex/`, `pv/`, the
 - People behind glass have to be placed picture by picture, and a prop that carries a joke (the poodle's single salad leaf) must be in full view while
   its word is spoken: check a frame at the time of that word.
 - A body that sinks over standing wheels pushes the tyres through the fenders. `cars4.tuck` lets the tyres exist only inside the wheel arches.
-  `PATCH=1 cars4.py ...` renders just the fenders again; `film4.patched` lays them over the first pictures.
+  `PATCH=w cars4.py ...` (`r` for the red car) renders just the fenders again; `film4.patched` lays them over the first pictures.
 - Whoever drives past the lens would come back upside down at the edge: `film4.frame` drops everybody behind the lens.
+- The red car's wheel arch broke through its fender as a thin black crack: `film4.unslit` closes it with the paint around it, only seen from the front.
+- In a close-up through the windscreen hide the legs (`act4b.lap`). The moment the boss realises needs his whole face above the windscreen frame,
+  so he jumps up from his seat.
 - Marks and light trails on the road are only drawn for points in front of the lens, and never over a car (colour and alpha both masked).
 - Frame workers hand freed memory back after every frame (`malloc_trim`); without it one worker grew from 1.5 to 6.6 GB and was stopped by the system.
+  Four workers can still run out of 16 GB in the driving pictures (up to 4.6 GB each); three are safe.

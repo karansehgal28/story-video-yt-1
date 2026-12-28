@@ -391,7 +391,7 @@ def s47(f):
     q = f.q; tr = ss(q, .10, .24); see = ss(q, .26, .36)
     if q < .17: kw = dict(eyes="happy", mouth="grin", look=.9, ht=6 * (1 - tr), **bye(q))
     else: kw = dict(eyes="wide", mouth="grin" if q < .28 else "o", open=1.0 * see, look=.0, looky=.1, ht=-3 * tr, hl=(-1.35, lerp(-.7, .15, see)), hr=(1.35, lerp(-.7, .15, see)), sl="open", sr="open", rl=-90, rr=-90, front="lr", browL=.22 * see, browR=.22 * see, sweat=min(1, max(0, (q - .3) * 1.6)))
-    boss_in(f, at=(-.33, -.02, .25), browA=0.0, flush=0.0, hat=1 + .55 * pulse(q, .32, .06), hy=-.06 * see, **kw); f.shake = .2 + .4 * see; f.evb += -.10 * see; f.focus = 3.7; f.dofk = .7
+    boss_in(f, at=(-.33, -.02, .25 + .15 * see + .04 * pulse(q, .36, .05)), browA=0.0, flush=0.0, hat=1 + .55 * pulse(q, .32, .06), hy=-.06 * see, **kw); f.shake = .2 + .4 * see; f.evb += -.10 * see; f.focus = 3.7; f.dofk = .7
 
 
 def planks(f, P, t0, n, seed, V=(0, 7, 3.0), sp=2.6, size=(.10, .95), cols=("#f7f3e8", "#efe8d6", "#e2483a")):

@@ -219,10 +219,10 @@ def unslit(e, cam, sink=0.0):
         n, lab, st, _ = cv2.connectedComponentsWithStats(((g < .10 * np.median(g[red])) & (e["a"][b] > .95)).astype(np.uint8), connectivity=8); m = np.zeros(g.shape, np.uint8)
         for i in range(1, n):
             X, Y, W_, H_, A = st[i]
-            if X > 0 and Y > 0 and X + W_ < g.shape[1] and Y + H_ < g.shape[0] and A < .06 * g.size: m[lab == i] = 1
+            if X > 0 and Y > 0 and (X + W_ < g.shape[1] or x1 == w) and (Y + H_ < g.shape[0] or y1 == h) and A < .06 * g.size: m[lab == i] = 1
         if not m.any(): continue
-        r = max(2, w // 360); m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
-        k = 1.0 - m.astype(np.float32); sg = 2.5 * r; W = cv2.GaussianBlur(k, (0, 0), sg) + 1e-4; soft = cv2.GaussianBlur(m.astype(np.float32), (0, 0), .5 * r)[..., None]; soft = np.clip(soft * 1.6, 0, 1)
+        r = max(3, w // 220); m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
+        k = 1.0 - m.astype(np.float32); sg = 2.0 * r; W = cv2.GaussianBlur(k, (0, 0), sg) + 1e-4; soft = cv2.GaussianBlur(m.astype(np.float32), (0, 0), .5 * r)[..., None]; soft = np.clip(soft * 1.6, 0, 1)
         fill = cv2.GaussianBlur(np.ascontiguousarray(C) * k[..., None], (0, 0), sg) / W[..., None]; soft[m > 0] = 1; e["rgb"][b] = C * (1 - soft) + fill * soft
         Z = np.ascontiguousarray(e["z"][b]); e["z"][b] = np.where(m > 0, cv2.GaussianBlur(Z * k, (0, 0), sg) / W, Z)
     return e
