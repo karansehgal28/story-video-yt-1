@@ -38,7 +38,7 @@ def menu(u, small=False):
         def fn(a):
             W = "#f6f3e6"; st = lambda t, x, y, h, c, a0: a.text(t[:max(0, int(round(len(t) * act6.tick(u, a0, a0 + .22))))], x, y, h, c)
             a.text("TODAY", 0, -4.55, .95, "#ffd86a"); a.line([(-2.6, -4.2), (2.6, -4.28)], .07, W, .9)
-            st("THE ROCKET", 0, -2.82, 1.42, W, .02); st("1 BANANA, 4 WAFFLES", 0, 2.88, .66, "#ffd86a", .42); st("$4.99", 0, 5.22, 1.10, W, .66)
+            st("THE ROCKET", 0, -2.82, 1.42, W, .02); st("1 BANANA, 4 WAFFLES", 0, 2.88, .66, "#ffd86a", .42); st("$4.99", 0, 5.46, .94, W, .66)
             g = act6.tick(u, .26, .48)
             if g > 0:
                 a.c.save(); a.c.translate(0, -.02); a.c.scale(1.03 * (.6 + .4 * g), 1.03 * (.6 + .4 * g)); C7.dish(a, True); a.c.restore()
