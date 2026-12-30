@@ -11,7 +11,11 @@ for a in A[4:]:
     try: D = M.frame(M.F(s, t, w, h), ACT.get(i, lambda f: None))
     except Exception:
         import traceback; traceback.print_exc(); D = np.zeros((h, w, 3))
-    D = (np.clip(D, 0, 1)[..., ::-1] * 255).astype(np.uint8).copy(); cv2.putText(D, a, (8, 26), 0, .75, (0, 0, 0), 4); cv2.putText(D, a, (8, 26), 0, .75, (255, 255, 255), 2); I.append(D); print(a, round(time.time() - t0, 2), flush=True)
+    D = (np.clip(D, 0, 1) * 255).astype(np.uint8).copy()
+    if os.environ.get("CAP"):
+        from captions7 import Captions
+        CAPT = globals().setdefault("_CP", None) or Captions(); globals()["_CP"] = CAPT; b = cv2.resize(D, (1080, 1920)); D = cv2.resize(np.ascontiguousarray(CAPT.put(b, int(t * plan.FPS))), (w, h), interpolation=cv2.INTER_AREA)
+    D = D[..., ::-1].copy(); cv2.putText(D, a, (8, 26), 0, .75, (0, 0, 0), 4); cv2.putText(D, a, (8, 26), 0, .75, (255, 255, 255), 2); I.append(D); print(a, round(time.time() - t0, 2), flush=True)
 c = int(A[3])
 while len(I) % c: I.append(np.zeros_like(I[0]))
 cv2.imwrite(A[2], np.vstack([np.hstack(I[k:k + c]) for k in range(0, len(I), c)]), [cv2.IMWRITE_JPEG_QUALITY, 90])

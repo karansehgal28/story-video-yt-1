@@ -117,7 +117,7 @@ def s05(f):
 @act("05b")
 def s05b(f):
     """All over the world; he pops up under the map."""
-    q = f.q; lines_map(f, .25 + q * .9, [(51.5, -.1), (-23.5, -46.6), (19.4, -99.1), (-34.6, -58.4), (6.5, 3.4), (40.7, -74.0)], w=9, stag=.13); [bills_map(f, "05b", LA, c, 70 + i, 8, .24, .75) for i, c in enumerate(((51.5, -.1), (-23.5, -46.6), (-34.6, -58.4)))]; k = back(q, .30, .62); P_ = np.asarray(near("05b", 640, 1500, 2.6)); man(f, "hero", P_ - np.array([0, 0, 1.52 + 1.3 * (1 - k)]), zf=1.5, legs=False, contact=False, noshadow=True, look=-.5, looky=-.9, turn=-.4, ht=-5, mouth="o", open=.5, eyes="wide", hl=(-1.15, 1.0), sl="open", hr=(1.15, 1.0), sr="open", front="lr", brL=.12, brR=.12, hair=.5)
+    q = f.q; lines_map(f, .25 + q * .9, [(51.5, -.1), (-23.5, -46.6), (19.4, -99.1), (-34.6, -58.4), (6.5, 3.4), (40.7, -74.0)], w=9, stag=.13); [bills_map(f, "05b", LA, c, 70 + i, 8, .24, .75) for i, c in enumerate(((51.5, -.1), (-23.5, -46.6), (-34.6, -58.4)))]; k = back(q, .30, .62); P_ = np.asarray(near("05b", 640, 1530, 2.6)); man(f, "hero", P_ - np.array([0, 0, 1.52 + 1.3 * (1 - k)]), zf=1.5, legs=False, contact=False, noshadow=True, look=-.5, looky=-.9, turn=-.4, ht=-5, mouth="o", open=.5, eyes="wide", hl=(-1.15, 1.0), sl="open", hr=(1.15, 1.0), sr="open", front="lr", brL=.12, brR=.12, hair=.5)
     f.focus = 3.4; f.dofk = .4
 
 
@@ -233,7 +233,7 @@ def roomwave(f, word, id, order, xs, at={}):
 
 
 @act("12b")
-def s12b(f): roomwave(f, "HI!", "12b", ("bev", "chip", "dot"), None); f.focus = 5.0; f.dofk = .5; k = back(f.q, .30, .55); P_ = np.asarray(near("12b", 610, 1560, 1.8)); man(f, "hero", P_ - np.array([0, 0, 1.52]), zf=2.5, legs=False, contact=False, noshadow=True, look=.8, looky=-.2, turn=.9, ht=4, mouth="grin", lid=.12, brL=.08, brR=.08, hr=(1.30, .62), sr="open", rr=-70 + 18 * math.sin(18 * f.q), front="r")
+def s12b(f): roomwave(f, "HI!", "12b", ("bev", "chip", "dot"), None); f.focus = 5.0; f.dofk = .5; k = back(f.q, .30, .55); P_ = np.asarray(near("12b", 610, 1615, 1.8)); man(f, "hero", P_ - np.array([0, 0, 1.52]), zf=2.5, legs=False, contact=False, noshadow=True, look=.8, looky=-.2, turn=.9, ht=4, mouth="grin", lid=.12, brL=.08, brR=.08, hr=(1.30, .62), sr="open", rr=-70 + 18 * math.sin(18 * f.q), front="r")
 
 
 @act("13")
@@ -291,10 +291,10 @@ def mike(a, k=1.0): a.c.save(); a.c.scale(k, k); a.shape(rrect(-.62, -.42, 1.24,
 def s18(f):
     """Says he's Mike, and puts on the badge, although nobody can see him."""
     q = f.q; tm = f.w(6, 8) - f.s.t0; k = ss(q, tm - .30, tm); on = q >= tm; s = wob(f.t, 1.2, 1); P_ = HERO + np.array([.0, -.10, 0]); a2 = f.w(6, 11) - f.s.t0; pr_ = back(q, tm + .12, tm + .35); lk = 0 if q < a2 else lerp(0, -.8, ss(q, a2, a2 + .15))
-    wear = (lambda a, p: (a.c.save(), a.c.translate(-.06, 1.92), a.c.rotate(-5), mike(a, 1 + .25 * pulse(q, tm + .03, .05)), a.c.restore())) if on else None
-    hl = (lerp(-1.1, -.10, k), lerp(2.3, 1.95, k)) if not on else (lerp(-.30, -1.02, ss(q, tm + .08, tm + .3)), lerp(2.05, 2.32, ss(q, tm + .08, tm + .3)))
+    wear = (lambda a, p: (a.c.save(), a.c.translate(-.06, 1.56), a.c.rotate(-5), mike(a, 1 + .25 * pulse(q, tm + .03, .05)), a.c.restore())) if on else None
+    hl = (lerp(-1.1, -.10, k), lerp(2.1, 1.60, k)) if not on else (lerp(-.30, -1.02, ss(q, tm + .08, tm + .3)), lerp(1.72, 2.05, ss(q, tm + .08, tm + .3)))
     man(f, "hero", P_, zf=.6, tag=False, wear=wear, look=lk, turn=.25 * lk, mouth="talk", open=.15 + .7 * loud(f.t), lid=.18, brL=.10 + .06 * pr_, brR=.04, ht=3 * s - 3 * pr_, hy=-.05 * pr_, hl=hl, sl="none" if not on else "point", rl=(-25 if on else None), pl=(lambda a, r_, sd: (mike(a, .9), rig.fist(a, -.52, .10, 10, 1, .9))) if not on else None, **{a: b for a, b in EAR.items()}); cordto(f, "hero", P_, (1.0, 1.34), .16)
-    if on: p = px(f, f.at(4.9, P_, (-.06, 1.92))); (f.front.append(rays(f, p[0], p[1], 150, 230, 12, "#fff2a0", .9, 13, 2)) if q < tm + .16 else None)
+    if on: p = px(f, f.at(4.9, P_, (-.06, 1.56))); (f.front.append(rays(f, p[0], p[1], 150, 230, 12, "#fff2a0", .9, 13, 2)) if q < tm + .16 else None)
     f.focus = 1.95; f.dofk = .5
 
 
@@ -305,8 +305,8 @@ def palm(a, code="4739"):
 
 @act("19")
 def s19(f):
-    q = f.q; P_ = HERO + np.array([.06, .10, 0]); s = wob(f.t, 1.4, 1); k = back(q, .0, .22); man(f, "hero", P_, zf=.6, look=-.75, looky=.55, turn=-.35, mouth="talk", open=.2 + .7 * loud(f.t), lid=.22, brL=.08, brR=.08, ht=-3, hl=(-1.0, 1.9), sl="none", tag=False, wear=lambda a, p: (a.c.save(), a.c.translate(-.06, 1.92), a.c.rotate(-5), mike(a), a.c.restore()), **EAR); cordto(f, "hero", P_, (1.0, 1.34), .12)
-    art(f, palm, near("19", lerp(150, 235, k), lerp(1600, 1300, k) + 8 * s, .92), size=.115, zf=1.5, tilt=-8 + 2 * s); f.focus = 1.12; f.dofk = .5
+    q = f.q; P_ = HERO + np.array([.06, .10, 0]); s = wob(f.t, 1.4, 1); k = back(q, .0, .22); man(f, "hero", P_, zf=.6, look=-.75, looky=.55, turn=-.35, mouth="talk", open=.2 + .7 * loud(f.t), lid=.22, brL=.08, brR=.08, ht=-3, hl=(-1.0, 1.9), sl="none", tag=False, wear=lambda a, p: (a.c.save(), a.c.translate(-.06, 1.56), a.c.rotate(-5), mike(a), a.c.restore()), **EAR); cordto(f, "hero", P_, (1.0, 1.34), .12)
+    art(f, palm, near("19", lerp(150, 235, k), lerp(1560, 1130, k) + 8 * s, .92), size=.106, zf=1.5, tilt=-8 + 2 * s); f.focus = 1.12; f.dofk = .5
 
 
 @act("19b")

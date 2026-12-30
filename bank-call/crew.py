@@ -201,9 +201,19 @@ def base(a, p, rx=.90, ry=1.0, jaw=.0, ears=True):
 def nose(a, x, y, s=1.0, c=SKIN): a.shape(smooth([(x - .08 * s, y - .16 * s, "c"), (x + .03 * s, y - .10 * s), (x + .16 * s, y + .06 * s), (x + .08 * s, y + .17 * s), (x - .08 * s, y + .16 * s), (x - .15 * s, y + .06 * s), (x - .10 * s, y - .06 * s)]), c, .0); a.line([(x + .02 * s, y - .14 * s), (x + .15 * s, y + .05 * s), (x + .08 * s, y + .16 * s), (x - .10 * s, y + .15 * s)], .042, taper=(.4, .3))
 
 
+def cloud(q):
+    """Union of circles; the path library now and then loses one of them, so look and try again a hair bigger."""
+    for k in range(12):
+        o = union([oval(x, y, r * (1 + .0021 * k * (1 + .37 * i))) for i, (x, y, r) in enumerate(q)])
+        if all(o.contains(float(x + dx * .7 * r), float(y + dy * .7 * r)) for x, y, r in q for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))): break
+        MISS[0] += 1
+    return o
+MISS = [0]
+
+
 def curls(a, pts, c, cd, cl, w=.056, sway=0.0, t=0.0, line=True):
     """A cloud of curls: one outline, then little spirals inside."""
-    q = [(x + sway * math.sin(5 * t + 2.1 * i) * (abs(x) + .3), y + sway * .6 * math.cos(6 * t + 1.7 * i), r) for i, (x, y, r) in enumerate(pts)]; o = union([oval(x, y, r) for x, y, r in q]); a.fill(o, c); a.inner(o, cd, .75, .12, .10, .09); a.inner(o, cl, .65, -.07, -.09, .05); a.ink(o, w)
+    q = [(x + sway * math.sin(5 * t + 2.1 * i) * (abs(x) + .3), y + sway * .6 * math.cos(6 * t + 1.7 * i), r) for i, (x, y, r) in enumerate(pts)]; o = cloud(q); a.fill(o, c); a.inner(o, cd, .75, .12, .10, .09); a.inner(o, cl, .65, -.07, -.09, .05); a.ink(o, w)
     if line: [a.line([(x + r * .55 * math.cos(b + 1.3 * i), y + r * .55 * math.sin(b + 1.3 * i)) for b in np.linspace(0, 4.2, 7)], .024, cd, .9) for i, (x, y, r) in enumerate(q) if i % 2 == 0]; [a.line([(x + r * .62 * math.cos(b), y + r * .62 * math.sin(b)) for b in np.linspace(3.5, 4.8, 5)], .030, cl, .8) for i, (x, y, r) in enumerate(q) if i % 2]
     return o
 
