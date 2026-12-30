@@ -250,7 +250,7 @@ def tally(n):
 def s44(f):
     """The judge takes his time."""
     q = f.q; s = wob(f.t, .6, 1); P_ = np.array([.02, .98, .30]); g = back(q, .9, 1.1); man(f, "judge", P_, zf=.3, legs=False, contact=False, look=.7 * math.sin(2.2 * q), looky=-.95, turn=.12, mouth="flat" if q < .8 else "frown", lid=.30, ht=5 + 2 * s, hl=(-.34, 1.12), sl="point", rl=-60, front="lr", hr=(1.12, 1.72 + .10 * abs(math.sin(7 * q))), sr="hold", rr=-90, pr=gavel)
-    d = int(q / .42) % 4; art(f, lambda a: thought(a, lambda b: [b.fill(oval(-.42 + .42 * i, .02, .13), INK) for i in range(d)], 1.6, .95, -1), near("44", 850, 560, 2.6), size=.28, zf=3.0); f.focus = 3.6; f.dofk = .5
+    d = min(3, int(q / .32)); art(f, lambda a: thought(a, lambda b: [b.fill(oval(-.42 + .42 * i, .02, .13), INK) for i in range(d)], 1.6, .95, -1), near("44", 850, 560, 2.6), size=.28, zf=3.0); f.focus = 3.6; f.dofk = .5
 
 
 def gavel(a, r_, sd): a.line([(0, .35), (0, -.75)], .20, taper=None); a.line([(0, .35), (0, -.75)], .10, "#8a4a22", taper=None); o = rrect(-.48, -1.12, .96, .46, .08); a.shape(o, "#a85a28", .054, shade="#4a2008", sa=.6, sdx=.06, sdy=.06, sblur=.05, lite="#f0b47a", la=.7); [a.shape(rrect(x, -1.16, .12, .54, .03), "#f2c14a", .036) for x in (-.40, .28)]

@@ -40,3 +40,6 @@ and `comp/look.py` must point at Blender's own colour file (`.../bpy/5.3/datafil
 - Rim light on a card that is cut by the edge of the picture must repeat the edge (`BORDER_REPLICATE`), or a grey stripe appears.
 - A character behind a table needs legs too when the camera can see under his jacket; the table hides them by depth.
 - Glide of a synth voice: use a one-pole filter, a long convolution takes 30 seconds per note.
+- The union of circles in skia loses a circle in 2 to 3 of 100 frames, so the hair flickered: `crew.cloud` looks for every circle and tries again.
+- `CAP=1 still7.py ...` puts the words on test pictures. Check every joke that must be read (badge, code on the palm) against them.
+- Three frame workers can run out of memory when other things run; `w7.sh 1` carries on where they stopped.
