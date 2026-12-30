@@ -166,7 +166,7 @@ def body(a, p, w):
 
 
 def _badge(a, s1, s2, x=.345, y=1.86, k=.98, c="#d8341c"):
-    with a.at(x, y, 4, k): a.shape(rrect(-.24, -.15, .48, .34, .04), "#ffffff", .036, shade="#8f9ac4", sa=.4, sdx=.03, sdy=.03, sblur=.03); a.fill(rrect(-.24, -.15, .48, .10, .02), c); a.ink(rrect(-.24, -.15, .48, .34, .04), .032); a.text(s1, 0, .065, .118, INK, SF); a.text(s2, 0, .165, .115, INK, SF)
+    with a.at(x, y, 4, k): o = rrect(-.27, -.17, .54, .44, .04); a.shape(o, "#ffffff", .036, shade="#8f9ac4", sa=.4, sdx=.03, sdy=.03, sblur=.03); a.fill(rrect(-.27, -.17, .54, .12, .02), c); a.ink(o, .032); a.text(s1, 0, .075, .118, INK, SF); a.text(s2, 0, .222, .135, INK, SF)
 
 
 # ------------------------------------------------------------------ faces

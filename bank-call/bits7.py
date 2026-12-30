@@ -128,13 +128,19 @@ def arc(A, B, h=.22, n=30):
     A, B = np.array(A[:2], float), np.array(B[:2], float); u = np.linspace(0, 1, n)[:, None]; L = np.hypot(*(B - A)); return A + (B - A) * u + np.array([0, -h * L])[None] * (4 * u * (1 - u))
 
 
-def cord(f, A, B, sag=.25, c="#26262e", r=.020, n=22, where="front", w=.012, slack=.3):
-    """Curly telephone cord between two world points."""
-    A, B = np.asarray(A, float), np.asarray(B, float); u = np.linspace(0, 1, n * 14); P_ = A + (B - A) * u[:, None] - np.array([0, 0, sag])[None] * (4 * u * (1 - u))[:, None]
+def cord(f, A, B, sag=.25, c="#26262e", r=.017, n=None, where="front", w=.0095, hook=1.0):
+    """Curly telephone cord: hangs in a soft U between two world points, every coil drawn on its own like a spring."""
+    A, B = np.asarray(A, float), np.asarray(B, float)
 
     def fn(D, z):
-        x, y, d = f.cam.project(P_); tx, ty = np.gradient(x), np.gradient(y); m = np.hypot(tx, ty) + 1e-6; R_ = r * f.cam.fpx / d; q = 2 * math.pi * n * u; X_ = x + R_ * (np.cos(q) * tx / m * 1.0 - np.sin(q) * ty / m); Y_ = y + R_ * (np.cos(q) * ty / m * 1.0 + np.sin(q) * tx / m); l = X.Lay(f.cam); p = skia.Path(); p.addPoly([skia.Point(float(a), float(b)) for a, b in zip(X_, Y_)], False); W = max(1.0, w * f.cam.fpx / float(d.mean()))
-        l.c.drawPath(p, X.paint(X.rgb("#0c0a12"), 1, W * 1.55)); l.c.drawPath(p, X.paint(X.rgb(mix(c, "#ffffff", .22)), 1, W * .60)); rgb, al = l.arr(); return X.alpha_over(D, rgb, al)
+        (ax, bx), (ay, by), dd = f.cam.project(np.stack([A, B])); pm = f.cam.fpx / dd.mean(); g = max(2.0 * sag * pm, .45 * math.hypot(bx - ax, by - ay)); C = np.array([[ax, ay], [ax + .10 * (bx - ax), ay + g], [bx - .10 * (bx - ax), by + g * hook], [bx, by]]); u = np.linspace(0, 1, 400)[:, None]
+        Q = (1 - u) ** 3 * C[0] + 3 * u * (1 - u) ** 2 * C[1] + 3 * u ** 2 * (1 - u) * C[2] + u ** 3 * C[3]; L = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]; R_ = r * pm; N = n or max(6, int(L[-1] / (1.05 * R_))); K = 28; s_ = np.linspace(0, L[-1], N * K + 1); x, y = np.interp(s_, L, Q[:, 0]), np.interp(s_, L, Q[:, 1]); tx, ty = np.gradient(x), np.gradient(y); m = np.hypot(tx, ty) + 1e-6; tx, ty = tx / m, ty / m
+        v = s_ / L[-1]; e = R_ * np.clip(np.minimum(v, 1 - v) * 14, 0, 1); q = 2 * math.pi * N * v; X_, Y_ = x - np.cos(q) * e * ty + .55 * np.sin(q) * e * tx, y + np.cos(q) * e * tx + .55 * np.sin(q) * e * ty; W = max(1.0, w * pm); l = X.Lay(f.cam); hi = X.rgb(mix(c, "#ffffff", .30))
+        for i in range(N):
+            j0, j1 = max(0, i * K - 1), min(N * K, (i + 1) * K + 1)
+            for ww, col in ((W * 2.1, X.rgb("#0c0a12")), (W, hi)):
+                p = skia.Path(); p.addPoly([skia.Point(float(a_), float(b_)) for a_, b_ in zip(X_[j0:j1 + 1], Y_[j0:j1 + 1])], False); l.c.drawPath(p, X.paint(col, 1, ww))
+        rgb, al = l.arr(); return X.alpha_over(D, rgb, al)
     getattr(f, where).append(fn)
 
 

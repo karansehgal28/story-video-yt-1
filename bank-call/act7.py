@@ -268,7 +268,7 @@ def s15(f):
 # ------------------------------------------------------------------ the call
 @act("16")
 def s16(f):
-    q = f.q; k = back(q, .05, .30); P_ = HERO + np.array([-.02, -.05, 0]); s = wob(f.t, 1.4, 1); man(f, "hero", P_, zf=.6, look=-.8 if q > .35 else .7, looky=.1, turn=.35, lid=.25, mouth="smirk", ht=4, brL=.10, hr=(1.0, lerp(1.8, .52, k)), sr="hold", rr=-90, pr=phone(rot=6), front="rl", hl=(-.35, 1.55), sl="point", rl=-20 + 10 * s); cordto(f, "hero", P_, (1.0, 1.34), .16); f.focus = 2.7; f.dofk = .7
+    q = f.q; k = back(q, .05, .30); P_ = HERO + np.array([-.02, -.05, 0]); s = wob(f.t, 1.4, 1); man(f, "hero", P_, zf=.6, look=-.8 if q > .35 else .7, looky=.1, turn=.35, lid=.25, mouth="smirk", ht=4, brL=.10, hr=(1.0, lerp(1.8, .52, k)), sr="hold", rr=-90, pr=phone(rot=6), front="rl", hl=(-.35, 1.55), sl="point", rl=-20 + 10 * s); cordto(f, "hero", P_, (1.0, 1.34), .15, to=HOOKP + np.array([.16, 0, -.03])); f.focus = 2.7; f.dofk = .7
 
 
 @act("17")
@@ -280,7 +280,7 @@ def s17(f):
         def rest(a):
             with a.at(0, 0, 90 + 200 * j): handset(a, "#efe3c8", .60)
         art(f, rest, C_ + np.array([j, -.02, .175 + abs(j)]), size=.31, zf=.4); p = px(f, C_ + np.array([0, 0, .15])); ring_marks(f, p[0], p[1], 250, q, r)
-    else: cord(f, f.at(4.9, np.array([-.10, 1.24, LOW]), (-1.0, 1.32)), C_ + np.array([-.17, .10, .02]), .06, "#efe3c8", .013, 9, where="back" if False else "front")
+    else: cord(f, f.at(4.9, np.array([-.10, 1.24, LOW]), (-1.0, 1.32)), C_ + np.array([-.150, .02, .020]), .03, "#efe3c8", .012, hook=-.6)
     f.focus = 1.75; f.dofk = .5; f.shake = .12 * r
 
 
