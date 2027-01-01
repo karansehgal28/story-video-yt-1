@@ -1,0 +1,11 @@
+"""Sizes of the harbour, shared by the 3D and the 2D code.  The canal runs along y, the sea is at y < SEAY, water level z = 0."""
+CW, Q, BED, SEAY = 12.0, 2.0, -9.0, -55.0        # half width of the canal, height of the quays, bottom, where the land ends
+EB, EL, EH, ET = 0.0, 11.75, 4.0, 1.15           # his bridge: y, half length, half width, thickness
+EDOWN = BED + ET + .25                           # height of its road when it lies on the bottom
+BB, BH, TX, TY, TH = 90.0, 3.5, 14.3, 4.5, 44.0  # the boss's bridge: y, half width, its lift towers
+BUP = 33.0                                       # height of its road at the very top
+LEV = (14.6, -6.6, Q)                            # foot of the big lever
+TAB = (19.2, -14.2, Q)                           # the table with the models
+CUT = -4.7                                       # where the cutaway picture slices the harbour
+CHURCH = (-33.0, 76.0)
+PARK = (8.3, .95, Q)                                 # where the boss leaves his car, its nose to the west
