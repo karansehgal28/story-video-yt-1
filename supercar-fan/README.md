@@ -44,8 +44,8 @@ Folders that are not in git (`plates/`, `layers/`, `frames/`, `tex/`, `pv/`, the
 ## Changing the finished film
 
 The big files are in the project folder, `supercar-fan/source/`: `car_source.tgz` (code, sound, voice, textures, previews; unpack in
-`/home/claude/jet`), `plates/pictures_*.tar` and then `plates/fender_patches.tar` (all plates and car layers; unpack in `/home/claude/jet/car`).
-New acting or words then need only new frames (3 to 4 seconds each per worker, three workers on 16 GB) and 3 minutes for the video file.
+`/home/claude/jet`). The plates and car layers were deleted on 2027-01-02 to free space, so steps 5 and 6 come first (a few hours). After that,
+new acting or words need only new frames (3 to 4 seconds each per worker, three workers on 16 GB) and 3 minutes for the video file.
 
 ## Things learned
 
